@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 5 Slides</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>/* ===========================================
+   THEME TOKENS: change these to restyle every slide
+   =========================================== */
+:root {
+  --ink: #0B1220; --ink2: #131C2E; --panel: #172033; --edge: #2A3650;
+  --bg: #F5F7FA; --card: #FFFFFF; --line: #D9E1EA; --line2: #E8EDF3;
+  --text: #0F172A; --muted: #475569; --sub: #64748B;
+  --teal: #0D9488; --teal-d: #0F766E; --teal-l: #5EEAD4; --teal-t: #E8F7F4;
+  --slate-t: #EEF2F6; --amber: #F59E0B; --amber-t: #FEF3C7; --amber-d: #92400E;
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --stage-bg: #070B14;
+  --slide-bg: var(--bg);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); transition: opacity .35s ease; }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls, .progress, .edit-toggle, .edit-hotzone, .overview { display: none !important; }
+  .rv, tbody tr, .dn, .de { opacity: 1 !important; transform: none !important; animation: none !important; stroke-dashoffset: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   TYPOGRAPHY + SHARED BITS
+   =========================================== */
+body { font-family: var(--font-body); color: var(--text); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--font-mono); }
+.ic { display: inline-grid; place-items: center; flex: none; }
+.ic svg { width: 1em; height: 1em; }
+b { font-weight: 600; }
+
+/* ===========================================
+   REVEAL ANIMATIONS (staggered by --d on the active slide)
+   =========================================== */
+.rv { opacity: 0; transform: translateY(26px); }
+.slide.visible .rv { animation: rise .75s var(--ease) forwards; animation-delay: calc(var(--d) * 85ms + 120ms); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+tbody tr { opacity: 0; }
+.slide.visible tbody tr { animation: rowin .5s var(--ease) forwards; animation-delay: calc(var(--r) * 75ms + 650ms); }
+@keyframes rowin { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+/* ===========================================
+   LIGHT CONTENT SLIDE FRAME
+   =========================================== */
+.slide.light {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, #D5DDE7 1.4px, transparent 1.6px);
+  background-size: 32px 32px;
+}
+.shead { position: absolute; top: 64px; left: 96px; right: 96px; }
+.kicker { font-size: 20px; font-weight: 700; color: var(--teal); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+.shead h2 { font-family: var(--font-display); font-weight: 700; font-size: 60px; line-height: 1.08; letter-spacing: -0.015em; color: var(--text); }
+.sbody { position: absolute; top: 240px; bottom: 112px; left: 96px; right: 96px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.sfoot { position: absolute; left: 96px; right: 96px; bottom: 40px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 16px; color: #94A3B8; letter-spacing: .03em; }
+.intro { font-size: 27px; line-height: 1.45; color: var(--muted); max-width: 1640px; }
+.caption { font-size: 19px; font-style: italic; color: var(--sub); }
+
+/* --- callout --- */
+.callout { display: flex; align-items: center; gap: 20px; background: var(--amber-t); border: 1.5px solid #FCD34D; border-radius: 16px; padding: 20px 28px; font-size: 25px; font-weight: 600; color: var(--amber-d); }
+.callout .ic { width: 46px; height: 46px; border-radius: 50%; background: var(--amber); color: #fff; font-size: 22px; }
+
+/* --- cards: the "table" card with a header row --- */
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .35); overflow: hidden; display: flex; flex-direction: column; }
+.card-h { display: flex; align-items: center; gap: 18px; background: var(--teal-t); border-bottom: 1.5px solid var(--line); padding: 20px 26px; }
+.card-h .ic { width: 54px; height: 54px; border-radius: 13px; background: var(--teal); color: #fff; font-size: 26px; }
+.card-h h4 { font-family: var(--font-display); font-weight: 700; font-size: 29px; line-height: 1.15; }
+.card-h .num { margin-left: auto; font-family: var(--font-mono); font-weight: 700; font-size: 20px; color: var(--teal); }
+.card-b { padding: 22px 28px 28px; flex: 1; }
+.card-b p, .card-b li { font-size: 27px; line-height: 1.45; color: var(--muted); }
+.card-b ul { list-style: none; display: grid; gap: 16px; }
+.card-b li { padding-left: 30px; position: relative; }
+.card-b li::before { content: "▸"; position: absolute; left: 0; color: var(--teal); font-family: var(--font-mono); }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; }
+.cards > .card { width: calc((100% - (var(--cols) - 1) * 32px) / var(--cols)); }
+.cards.tiles .card-h { flex-direction: column; text-align: center; border-bottom: 0; padding: 44px 24px 40px; gap: 22px; height: 100%; justify-content: center; }
+.cards.tiles .card-h .ic { width: 84px; height: 84px; font-size: 40px; border-radius: 20px; }
+.cards.tiles .card-h .num { margin: 0; order: -1; }
+.cards.tiles .card-h h4 { font-size: 28px; }
+.t-cards .cards[style*="--cols:2"] .card-b p { font-size: 26px; }
+
+/* --- compare / split --- */
+.compare { display: grid; grid-template-columns: 1fr 76px 1fr; gap: 20px; align-items: stretch; }
+.compare .vs { align-self: center; width: 76px; height: 76px; border-radius: 50%; background: var(--ink); color: var(--teal-l); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: 24px; }
+.compare > .card:first-child .card-h, .split > .card:first-child .card-h { background: var(--slate-t); }
+.compare > .card:first-child .card-h .ic, .split > .card:first-child .card-h .ic { background: #334155; }
+.compare .card-b li { font-size: 28px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.split .card-b p { font-size: 31px; line-height: 1.5; color: #334155; }
+.split .card-h h4 { font-size: 32px; }
+
+/* --- definition --- */
+.def { display: grid; grid-template-columns: 760px 1fr; gap: 56px; align-items: stretch; }
+.defcard { background: var(--ink); border-radius: 22px; padding: 48px 52px; color: #fff; box-shadow: 0 24px 50px -28px rgba(11, 18, 32, .8); position: relative; overflow: hidden;
+  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 40px 40px; }
+.defcard .lab { font-size: 18px; letter-spacing: .2em; color: var(--teal-l); font-weight: 700; }
+.defcard .term { font-family: var(--font-display); font-weight: 800; font-size: 60px; line-height: 1.05; margin: 22px 0 26px; }
+.defcard .term.mono { font-family: var(--font-mono); font-size: 50px; color: #FCD34D; }
+.defcard p { font-size: 31px; line-height: 1.45; color: #CBD5E1; }
+.defside { display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.defside h4 { font-size: 28px; font-weight: 600; color: var(--text); }
+.dpt { display: flex; align-items: center; gap: 24px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px 28px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); }
+.dpt .ic { width: 58px; height: 58px; border-radius: 14px; background: var(--teal); color: #fff; font-size: 27px; }
+.dpt b { display: block; font-size: 28px; color: var(--text); font-family: var(--font-display); }
+.dpt span { font-size: 26px; color: var(--muted); line-height: 1.4; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chip { background: var(--teal-t); border: 1.5px solid #A7E8DD; border-radius: 14px; padding: 18px 24px; font-size: 26px; }
+.chip::before { content: "▸ "; color: var(--teal); font-family: var(--font-mono); }
+
+/* --- list rows --- */
+.rows { display: flex; flex-direction: column; gap: 22px; }
+.row { display: grid; grid-template-columns: 64px 400px 1fr; align-items: center; gap: 28px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 24px 32px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); }
+.row .ic { width: 64px; height: 64px; border-radius: 15px; background: var(--teal); color: #fff; font-size: 30px; }
+.row h4 { font-family: var(--font-display); font-size: 29px; font-weight: 700; line-height: 1.15; }
+.row p { font-size: 27px; line-height: 1.45; color: var(--muted); border-left: 2px solid var(--line2); padding-left: 28px; }
+
+/* --- steps --- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 56px; }
+.step { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 36px 32px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); }
+.step:not(:last-child)::after { content: "→"; position: absolute; right: -46px; top: 52px; font-size: 36px; color: var(--teal); font-weight: 700; }
+.step .sn { width: 76px; height: 76px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: 32px; }
+.step:last-child .sn { background: var(--ink); }
+.step h4 { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1.15; margin: 26px 0 14px; }
+.step p { font-size: 26px; line-height: 1.45; color: var(--muted); }
+
+/* --- data tables --- */
+.tbl { min-width: 0; }
+.tname { font-family: var(--font-mono); font-weight: 700; font-size: 21px; color: var(--teal-d); margin-bottom: 10px; letter-spacing: .02em; }
+.tbl table { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px -22px rgba(15,23,42,.4); }
+.tbl th { background: var(--ink2); color: #E2E8F0; font-family: var(--font-mono); font-weight: 600; font-size: 18px; text-align: left; padding: 13px 16px; white-space: nowrap; }
+.tbl td { font-size: 22px; padding: 10px 16px; border-top: 1px solid var(--line2); white-space: nowrap; }
+.tbl tbody tr:nth-child(even) td { background: #F8FAFC; }
+td.null, span.null { color: #94A3B8; font-style: italic; font-family: var(--font-mono); font-size: .9em; }
+.tables { display: flex; gap: 48px; align-items: flex-start; }
+.tables .tcol { display: flex; flex-direction: column; gap: 34px; }
+.tables.uniA .tcol:first-child { flex: 0 0 640px; }
+.tables.uniA .tcol:last-child, .tables.uniB .tcol:last-child { flex: 1; }
+.tables.uniB .tcol:first-child { flex: 0 0 1000px; }
+.tables .tbl td { font-size: 26px; padding: 12px 20px; }
+.tables .tbl th { font-size: 19px; padding: 14px 20px; }
+.tbl.wide table.dm td { font-size: 27px; padding: 17px 26px; white-space: normal; }
+.tbl.wide table.dm th { font-size: 20px; padding: 16px 26px; }
+.tbl.wide td.key { font-weight: 600; color: var(--teal-d); width: 340px; }
+
+/* --- diagram / image / schema with points --- */
+.media { display: grid; grid-template-columns: minmax(0, auto) minmax(540px, 1fr); gap: 56px; align-items: center; }
+figure.fig { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); display: flex; flex-direction: column; align-items: center; }
+figure.fig img { width: 1040px; max-width: 100%; height: 600px; object-fit: contain; border-radius: 8px; }
+figure.fig svg.diagram { height: 620px; width: auto; max-width: 1080px; }
+figcaption { align-self: flex-end; font-size: 18px; font-style: italic; color: var(--sub); margin-top: 14px; }
+.points { list-style: none; display: flex; flex-direction: column; gap: 30px; }
+.points li { display: flex; gap: 22px; align-items: flex-start; font-size: 27px; line-height: 1.45; color: #334155; }
+.points .pn { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--teal-t); border: 1.5px solid #A7E8DD; color: var(--teal-d); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: 21px; }
+.points.plain .ic { color: var(--teal); font-size: 26px; margin-top: 6px; }
+.points b { display: block; font-size: 28px; color: var(--text); font-family: var(--font-display); }
+.points span { display: block; color: var(--muted); }
+
+/* SVG diagram styling + line-draw animation */
+svg.diagram text { font-family: var(--font-body); }
+svg.diagram rect.group { fill: #F1F5F9; stroke: #CBD5E1; stroke-width: 1.5; }
+svg.diagram rect.group2 { fill: var(--teal-t); stroke: #99F6E4; stroke-width: 1.5; }
+svg.diagram .glabel { font-family: var(--font-mono); font-weight: 700; }
+svg.diagram .group-t { fill: var(--sub); } svg.diagram .group2-t { fill: var(--teal-d); }
+svg.diagram rect.box { fill: #fff; stroke: #94A3B8; stroke-width: 1.5; }
+svg.diagram rect.accent { fill: var(--teal); } svg.diagram rect.accent2 { fill: var(--ink2); }
+svg.diagram .t-box { fill: var(--text); } svg.diagram .t-accent, svg.diagram .t-accent2 { fill: #fff; font-weight: 600; }
+svg.diagram .cyl, svg.diagram .cyl-top { fill: #CCFBF1; stroke: var(--teal); stroke-width: 1.5; }
+svg.diagram .cyl-top { fill: #E6FFFA; }
+svg.diagram .t-cyl { fill: var(--teal-d); font-weight: 600; }
+svg.diagram .t-plain { fill: var(--sub); font-weight: 600; }
+svg.diagram .t-label { fill: var(--teal-d); font-family: var(--font-mono); font-weight: 700; }
+svg.diagram .t-note { fill: var(--sub); font-style: italic; }
+svg.diagram .de { stroke: #334155; stroke-width: 2.2; fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; }
+svg.diagram .arrowhead { fill: #334155; }
+.slide .dn { opacity: 0; }
+.slide.visible .dn { animation: fadein .5s ease forwards; animation-delay: calc(var(--n) * 70ms + 350ms); }
+.slide .de { opacity: 0; }
+.slide.visible .de { animation: draw .7s var(--ease) forwards; animation-delay: calc(var(--e) * 120ms + 1000ms); }
+@keyframes fadein { to { opacity: 1; } }
+@keyframes draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+
+/* schema diagram */
+figure.schema { align-items: stretch; gap: 22px; padding: 34px 40px; }
+.srel .tname { margin-bottom: 8px; }
+.srel .cells { display: flex; flex-wrap: wrap; }
+.srel .cells span { border: 1.5px solid #94A3B8; background: #fff; padding: 10px 20px; font-size: 24px; margin-left: -1.5px; }
+.srel .cells span:first-child { margin-left: 0; }
+.srel .cells span.first { background: var(--teal-t); }
+.srel .cells span.pk { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; background: var(--teal-t); font-weight: 600; }
+
+/* --- spectrum --- */
+.spectrum { display: flex; flex-direction: column; gap: 22px; }
+.axis { display: flex; align-items: center; gap: 20px; font-family: var(--font-mono); font-size: 19px; color: var(--sub); }
+.axis i { flex: 1; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--teal), var(--ink2)); position: relative; }
+.axis i::before, .axis i::after { content: ""; position: absolute; top: -8px; border: 10px solid transparent; }
+.axis i::before { left: -14px; border-right-color: var(--teal); }
+.axis i::after { right: -14px; border-left-color: var(--ink2); }
+.bands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.band { border-radius: 22px; padding: 40px 38px; color: #fff; min-height: 470px; box-shadow: 0 24px 50px -30px rgba(11,18,32,.8); }
+.band.b0 { background: var(--teal); } .band.b1 { background: #115E59; } .band.b2 { background: var(--ink2); }
+.band .tag { font-size: 18px; font-weight: 700; letter-spacing: .14em; color: #CCFBF1; text-transform: uppercase; }
+.band h4 { font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1.1; margin: 22px 0 22px; }
+.band p { font-size: 26px; line-height: 1.5; color: #E2E8F0; }
+
+/* --- relation anatomy --- */
+.relation { display: flex; flex-direction: column; gap: 22px; }
+.relname { font-size: 26px; color: var(--sub); }
+.relname b { color: var(--teal-d); font-size: 30px; margin-left: 10px; }
+.relgrid { display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: end; }
+.tuplab { height: 330px; display: flex; align-items: center; justify-content: flex-end; border-right: 5px solid var(--amber); padding-right: 18px; border-radius: 4px; }
+.tuplab span { font-family: var(--font-mono); font-weight: 700; font-size: 22px; color: #B45309; text-align: right; }
+.attlab { border-top: 5px solid var(--teal); border-radius: 4px; text-align: right; padding-top: 6px; margin-bottom: 12px; }
+.attlab span { font-family: var(--font-mono); font-weight: 700; font-size: 22px; color: var(--teal-d); }
+.relation .tbl td { font-size: 24px; padding: 13px 18px; }
+.relation .tbl tbody tr td { height: 66px; }
+
+/* --- terminology mapping --- */
+.terms { display: flex; flex-direction: column; gap: 24px; }
+.terms .th { display: grid; grid-template-columns: 1fr 180px 1fr; font-size: 19px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+.terms .th span:last-child { color: var(--teal-d); }
+.term-row { display: grid; grid-template-columns: 1fr 180px 1fr; align-items: center; }
+.ta { background: var(--slate-t); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 32px; font-size: 29px; color: #334155; }
+.tb { background: var(--teal); color: #fff; border-radius: 16px; padding: 26px 32px; font-family: var(--font-display); font-weight: 700; font-size: 34px; box-shadow: 0 14px 30px -18px rgba(13,148,136,.8); }
+.arrow { padding: 0 24px; }
+.arrow i { display: block; height: 4px; background: var(--teal); width: 0; position: relative; border-radius: 4px; }
+.arrow i::after { content: ""; position: absolute; right: -4px; top: -9px; border: 11px solid transparent; border-left-color: var(--teal); border-right: 0; }
+.slide.visible .arrow i { animation: grow .6s var(--ease) forwards; animation-delay: 1s; }
+@keyframes grow { to { width: 100%; } }
+
+/* --- stat --- */
+.stat { display: grid; grid-template-columns: 520px 1fr; gap: 64px; align-items: stretch; }
+.bignum { background: var(--ink); border-radius: 24px; padding: 40px; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 40px 40px; }
+.bignum .mono { font-size: 28px; color: var(--teal-l); align-self: flex-start; }
+.bignum .count { font-family: var(--font-display); font-weight: 800; font-size: 300px; line-height: 1; color: var(--teal-l); }
+.bignum p { font-size: 30px; color: #CBD5E1; }
+.statside { display: flex; flex-direction: column; gap: 30px; justify-content: center; }
+.statside .lead { font-size: 32px; line-height: 1.4; }
+.codeblk .lab { font-size: 18px; font-weight: 700; color: var(--teal-d); margin-bottom: 10px; letter-spacing: .06em; text-transform: uppercase; }
+pre { font-family: var(--font-mono); white-space: pre-wrap; }
+.codeblk pre { background: var(--ink2); color: #94A3B8; border-radius: 16px; padding: 26px 32px; font-size: 24px; line-height: 1.55; }
+.codeblk .v { color: #FCD34D; font-weight: 700; } .codeblk .a { color: #E2E8F0; } .codeblk .k { color: var(--teal-l); }
+
+/* --- ordering --- */
+.opoints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.opt { background: var(--teal-t); border: 1.5px solid #A7E8DD; border-radius: 16px; padding: 24px 28px; font-size: 25px; line-height: 1.4; }
+.shuffle .tbl td { font-size: 23px; padding: 12px 18px; }
+.slide.visible .shuffle tbody tr { opacity: 1; animation: shuf 1s var(--ease) both; animation-delay: calc(1.6s + var(--r) * 50ms); }
+@keyframes shuf { from { transform: translateY(calc(var(--k) * 100%)); background: #FFF7E0; } to { transform: none; } }
+
+/* --- agenda --- */
+.agenda { display: grid; grid-template-columns: 1fr 660px; gap: 64px; align-items: start; }
+.agenda-t td { font-size: 29px; padding: 15px 24px; white-space: normal; }
+.agenda-t th { font-size: 20px; padding: 14px 24px; }
+.agenda-t td.id { color: var(--teal); font-weight: 700; width: 96px; font-size: 24px; }
+.sql { background: var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 24px 50px -28px rgba(11,18,32,.8); }
+.sql-bar { display: flex; gap: 10px; align-items: center; padding: 16px 22px; background: #111A2C; border-bottom: 1px solid var(--edge); }
+.sql-bar i { width: 14px; height: 14px; border-radius: 50%; background: #334155; }
+.sql-bar i:first-child { background: #F87171; } .sql-bar i:nth-child(2) { background: #FBBF24; } .sql-bar i:nth-child(3) { background: #34D399; }
+.sql-bar span { margin-left: 12px; font-family: var(--font-mono); color: #64748B; font-size: 17px; }
+.sql pre { padding: 32px 40px; font-size: 31px; line-height: 1.6; color: #E2E8F0; }
+.sql .k { color: var(--teal-l); font-weight: 700; } .sql .v { color: #FCD34D; } .sql .c { color: #64748B; }
+.caret { display: inline-block; width: 14px; height: 34px; background: var(--teal-l); vertical-align: middle; margin-left: 6px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.sql-res { font-family: var(--font-mono); font-size: 19px; color: #34D399; padding: 16px 40px 22px; border-top: 1px solid var(--edge); }
+
+/* ===========================================
+   DARK SLIDES (title, sections, summary)
+   =========================================== */
+.slide.dark {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 85% 10%, rgba(13,148,136,.35), transparent 60%),
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  color: #fff;
+}
+.slide.dark .sfoot { color: #475569; }
+.tl { position: absolute; left: 120px; top: 120px; width: 1000px; }
+.tl .over { font-size: 22px; color: #94A3B8; letter-spacing: .1em; text-transform: uppercase; }
+.tl .lecno { font-size: 28px; font-weight: 700; color: var(--teal-l); margin-top: 150px; letter-spacing: .06em; }
+.tl h1 { font-family: var(--font-display); font-weight: 800; font-size: 108px; line-height: 1.0; letter-spacing: -0.025em; margin-top: 22px; }
+.tl .sub { font-size: 33px; line-height: 1.4; color: #CBD5E1; margin-top: 34px; max-width: 900px; }
+.tl .who { font-size: 24px; color: #94A3B8; margin-top: 60px; }
+.mock { position: absolute; right: 120px; top: 300px; width: 560px; }
+.mock-name { color: var(--teal-l); font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+.mock-t { border: 1.5px solid #334155; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(13,148,136,.6); }
+.mr { display: flex; opacity: 0; }
+.slide.visible .mr { animation: rowin .5s var(--ease) forwards; animation-delay: calc(var(--r) * 110ms + 700ms); }
+.mr span { flex: 1; height: 74px; display: flex; align-items: center; padding: 0 20px; border-right: 1px solid #263248; border-top: 1px solid #263248; background: #121B2D; }
+.mr:nth-child(odd) span { background: #172235; }
+.mr.head span { background: var(--teal); border-top: 0; color: #fff; font-size: 26px; }
+.mr em { display: block; height: 14px; border-radius: 7px; background: #3B4A63; }
+.mr em.pkb { width: 46%; background: var(--teal-l); opacity: .7; }
+.sec { position: absolute; left: 120px; right: 120px; top: 50%; transform: translateY(-50%); }
+.sec .cmt { font-size: 28px; color: var(--teal-l); }
+.secrow { display: flex; align-items: center; gap: 64px; margin-top: 18px; }
+.secnum { font-size: 220px; font-weight: 700; line-height: 1; color: var(--teal); letter-spacing: -0.04em; }
+.sec h2 { font-family: var(--font-display); font-weight: 800; font-size: 92px; line-height: 1.02; letter-spacing: -0.02em; }
+.sec .sub { font-size: 32px; color: #CBD5E1; margin-top: 22px; }
+.sumwrap { position: absolute; left: 120px; right: 120px; top: 90px; }
+.sumwrap .cmt { font-size: 24px; color: var(--teal-l); }
+.sumwrap h2 { font-family: var(--font-display); font-weight: 800; font-size: 84px; margin: 14px 0 40px; letter-spacing: -0.02em; }
+.takeaways { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.takeaways li { display: flex; gap: 34px; align-items: center; background: rgba(23,32,51,.85); border: 1.5px solid var(--edge); border-radius: 16px; padding: 24px 34px; }
+.takeaways .mono { color: var(--teal-l); font-size: 28px; font-weight: 700; }
+.takeaways p { font-size: 29px; line-height: 1.4; color: #F1F5F9; }
+.notes-link { display: inline-block; margin-top: 34px; font-family: var(--font-mono); font-size: 22px; color: var(--teal-l); text-decoration: none; border-bottom: 2px solid rgba(94,234,212,.4); padding-bottom: 4px; }
+
+/* ===========================================
+   DECK CHROME (outside the stage)
+   =========================================== */
+.progress { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.06); z-index: 999; }
+.progress i { display: block; height: 100%; width: 0; background: #2DD4BF; transition: width .4s var(--ease); }
+.deck-controls { display: flex; align-items: center; gap: 6px; background: rgba(11,18,32,.82); border: 1px solid #2A3650; border-radius: 999px; padding: 6px 8px; backdrop-filter: blur(8px); opacity: .35; transition: opacity .25s; }
+.deck-controls:hover, .deck-controls:focus-within { opacity: 1; }
+.deck-controls button { background: none; border: 0; color: #E2E8F0; font-size: 22px; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
+.deck-controls button:hover { background: rgba(255,255,255,.1); }
+.deck-controls #count { color: #94A3B8; font-size: 14px; min-width: 70px; text-align: center; }
+.overview { position: fixed; inset: 0; z-index: 2000; background: rgba(7,11,20,.94); display: none; padding: 48px; overflow: auto; font-family: var(--font-body); }
+.overview.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-content: start; }
+.overview button { text-align: left; background: #131C2E; border: 1px solid #2A3650; color: #E2E8F0; border-radius: 12px; padding: 14px 16px; cursor: pointer; font: inherit; font-size: 15px; }
+.overview button span { display: block; font-family: var(--font-mono); color: #5EEAD4; font-size: 12px; margin-bottom: 6px; }
+.overview button:hover, .overview button.cur { border-color: #2DD4BF; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 10001; background: #0D9488; color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; font: 600 14px var(--font-body); cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: #F59E0B; color: #111; }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(245,158,11,.6); outline-offset: 4px; }
+
+/* sparse card slides get roomier type */
+.cards.roomy .card-b p { font-size: 30px; }
+.cards.roomy .card-h h4 { font-size: 31px; }
+.cards.roomy .card-h { padding: 24px 28px; }
+.cards.roomy .card-b { padding: 26px 30px 34px; }
+@media (max-height: 520px) { .deck-controls { transform: translateX(-50%) scale(.7); transform-origin: bottom center; bottom: 4px; } }
+
+/* ===========================================
+   KEY-HIGHLIGHT TABLES + FOREIGN-KEY MAP (Lecture 4 Part 2)
+   =========================================== */
+.hlt { display: flex; flex-direction: column; gap: 14px; }
+.legend { display: flex; gap: 14px; }
+.lg { font-family: var(--font-mono); font-size: 18px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+.lg-key, .lg-pk { background: var(--teal-t); color: var(--teal-d); border: 1.5px solid #A7E8DD; }
+.lg-ck { background: var(--amber-t); color: var(--amber-d); border: 1.5px solid #FCD34D; }
+.lg-bad { background: #FEE2E2; color: #991B1B; border: 1.5px solid #FCA5A5; }
+.tbl th .badge { display: block; font-size: 13px; letter-spacing: .1em; margin-bottom: 4px; color: var(--teal-l); }
+.tbl th.col-ck .badge { color: #FCD34D; } .tbl th.col-bad .badge { color: #FCA5A5; }
+.tbl th.col-pk .hn { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.tbl td.col-key, .tbl td.col-pk, .tbl tbody tr:nth-child(even) td.col-key, .tbl tbody tr:nth-child(even) td.col-pk { background: var(--teal-t); font-weight: 600; color: var(--teal-d); }
+.tbl td.col-ck, .tbl tbody tr:nth-child(even) td.col-ck { background: #FFF8E6; font-weight: 600; color: var(--amber-d); }
+.tbl td.col-bad, .tbl tbody tr:nth-child(even) td.col-bad { background: #FEF2F2; color: #991B1B; }
+.tbl tr.hl td { box-shadow: inset 0 3px 0 var(--amber), inset 0 -3px 0 var(--amber); }
+.t-hltable .tbl td { font-size: 24px; padding: 12px 18px; }
+.t-hltable .tbl th { font-size: 18px; padding: 12px 18px; vertical-align: bottom; }
+.hlpts { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 28px; }
+.hlp { display: flex; gap: 20px; align-items: flex-start; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px 26px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); }
+.hlp .ic { width: 52px; height: 52px; border-radius: 13px; background: var(--teal); color: #fff; font-size: 24px; }
+.hlp.hlp-ck .ic { background: var(--amber); } .hlp.hlp-bad .ic { background: #DC2626; }
+.hlp b { display: block; font-family: var(--font-display); font-size: 27px; margin-bottom: 4px; }
+.hlp span { font-size: 24px; line-height: 1.45; color: var(--muted); }
+.fks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 40px; }
+.fk { display: grid; grid-template-columns: 1fr 110px 1fr; align-items: center; }
+.fk-a, .fk-b { border-radius: 14px; padding: 18px 22px; font-size: 22px; }
+.fk-a { background: var(--slate-t); border: 1.5px solid var(--line); color: #334155; }
+.fk-b { background: var(--teal); color: #fff; }
+.fk-a span, .fk-b span { opacity: .7; }
+.fk .arrow { padding: 0 14px; }
+.t-hltable .tbl td { padding: 9px 18px; }
+.t-hltable .sbody { gap: 24px; }
+.media.dense { grid-template-columns: minmax(0, auto) minmax(420px, 1fr); }
+.media.dense figure.schema { gap: 10px; padding: 24px 32px; }
+.media.dense .srel .tname { font-size: 18px; margin-bottom: 4px; }
+.media.dense .srel .cells span { font-size: 21px; padding: 6px 14px; }
+
+/* ===========================================
+   EXPLAIN SLIDES: definition band + plain words + example
+   =========================================== */
+.defband { background: var(--ink); color: #fff; border-radius: 20px; padding: 30px 40px; display: flex; gap: 32px; align-items: center;
+  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 36px 36px; }
+.defband .lab { flex: none; font-size: 17px; font-weight: 700; letter-spacing: .18em; color: var(--teal-l); writing-mode: vertical-rl; transform: rotate(180deg); }
+.defband p { font-size: 33px; line-height: 1.4; color: #F1F5F9; }
+.defband code, .defband .m { font-family: var(--font-mono); color: #FCD34D; }
+.exgrid { display: grid; grid-template-columns: 560px 1fr; gap: 32px; align-items: stretch; }
+.exgrid.stack { grid-template-columns: 1fr; }
+.plain, .example { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 30px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); min-width: 0; }
+.plain { background: #FFFBEB; border-color: #FDE68A; }
+.ph { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-family: var(--font-mono); font-weight: 700; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--amber-d); }
+.ph .ic { width: 42px; height: 42px; border-radius: 11px; background: var(--amber); color: #fff; font-size: 20px; }
+.example .ph { color: var(--teal-d); } .example .ph .ic { background: var(--teal); }
+.plain p { font-size: 29px; line-height: 1.5; color: #3F3A2A; }
+.ex-p { font-size: 24px; line-height: 1.5; color: var(--muted); margin-top: 14px; }
+.example .codeblk pre { font-size: 26px; }
+.exmap { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.exmap span { background: var(--teal-t); border: 1.5px solid #A7E8DD; border-radius: 10px; padding: 6px 14px; font-size: 21px; color: #334155; }
+.exmap b { color: var(--teal-d); margin-right: 6px; }
+.exchips { display: grid; gap: 12px; }
+.exchip { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; background: var(--slate-t); border-radius: 12px; padding: 14px 20px; }
+.exchip b { color: var(--teal-d); font-size: 21px; } .exchip span { font-size: 23px; color: #334155; }
+.example .tbl td { font-size: 22px; padding: 9px 16px; } .example .tbl th { font-size: 17px; padding: 10px 16px; }
+.extwo { display: grid; grid-template-columns: 1fr 150px 1fr; align-items: center; gap: 0; }
+.exarrow { text-align: center; font-size: 16px; font-weight: 700; color: var(--teal-d); padding: 0 12px; }
+.exarrow i { display: block; height: 4px; background: var(--teal); margin-top: 8px; position: relative; border-radius: 4px; }
+.exarrow i::after { content: ""; position: absolute; right: -4px; top: -9px; border: 11px solid transparent; border-left-color: var(--teal); border-right: 0; }
+.excmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.excol { border-radius: 14px; padding: 18px 22px; }
+.excol.no { background: #FEF2F2; border: 1.5px solid #FECACA; } .excol.ok { background: var(--teal-t); border: 1.5px solid #A7E8DD; }
+.exh { font-weight: 700; font-size: 19px; margin-bottom: 10px; } .excol.no .exh { color: #991B1B; } .excol.ok .exh { color: var(--teal-d); }
+.excol ul { list-style: none; display: grid; gap: 10px; } .excol li { font-size: 23px; line-height: 1.4; color: #334155; }
+.tbl tr.bad td { background: #FEE2E2 !important; color: #991B1B; text-decoration: line-through; text-decoration-color: rgba(153,27,27,.5); }
+
+/* ===========================================
+   QUICK CHECK SLIDES
+   =========================================== */
+.check { display: flex; flex-direction: column; gap: 26px; }
+.cq { background: var(--ink); color: #fff; border-radius: 20px; padding: 30px 40px; }
+.cq .lab { font-size: 17px; font-weight: 700; letter-spacing: .18em; color: #FCD34D; }
+.cq p { font-size: 36px; line-height: 1.35; margin-top: 10px; font-family: var(--font-display); font-weight: 700; }
+.copts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.copt { display: flex; gap: 20px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 22px 26px; transition: border-color .3s, background .3s, opacity .3s; }
+.copt .mono { width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--slate-t); display: grid; place-items: center; font-weight: 700; font-size: 22px; color: var(--teal-d); }
+.copt p { font-size: 27px; line-height: 1.35; }
+.check.revealed .copt { opacity: .45; }
+.check.revealed .copt.right { opacity: 1; border-color: var(--teal); background: var(--teal-t); }
+.check.revealed .copt.right .mono { background: var(--teal); color: #fff; }
+.crow { display: flex; align-items: center; gap: 24px; min-height: 80px; }
+.reveal-btn { background: var(--teal); color: #fff; border: 0; border-radius: 999px; padding: 18px 32px; font: 600 24px var(--font-body); cursor: pointer; }
+.reveal-btn .mono { opacity: .7; font-size: 18px; }
+.cwhy { display: flex; gap: 16px; align-items: center; background: var(--teal-t); border: 1.5px solid #A7E8DD; border-radius: 16px; padding: 18px 26px; animation: rise .5s var(--ease); }
+.cwhy[hidden] { display: none; }
+.cwhy .ic { color: var(--teal); font-size: 32px; } .cwhy p { font-size: 26px; line-height: 1.4; color: #134E4A; }
+
+/* end links + speaker notes panel */
+.endlinks { display: flex; gap: 40px; margin-top: 30px; } .endlinks .notes-link { margin-top: 0; }
+.snote { display: none !important; }
+.deck-controls .txtbtn { width: auto; border-radius: 999px; padding: 0 12px; font: 600 13px var(--font-body); color: #A7F3D0; }
+.notes-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 30vh; z-index: 1500; background: #0F1626; border-top: 2px solid #0D9488; color: #E2E8F0; display: none; flex-direction: column; font-family: var(--font-body); }
+body.notes-open .notes-panel { display: flex; }
+body.notes-open .deck-viewport { bottom: 30vh; }
+body.notes-open .deck-controls { bottom: calc(30vh + 12px); }
+.np-h { display: flex; gap: 16px; align-items: center; padding: 10px 18px; font-size: 12px; color: #5EEAD4; border-bottom: 1px solid #22304A; }
+.np-h #npCount { color: #64748B; } .np-h button { margin-left: auto; background: none; border: 0; color: #94A3B8; font-size: 22px; cursor: pointer; }
+.np-b { padding: 12px 22px 20px; overflow: auto; font-size: clamp(14px, 1.35vw, 18px); line-height: 1.5; }
+.sn-time{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.8em;color:#FCD34D;border:1px solid #6B4E16;border-radius:99px;padding:1px 10px;margin-bottom:10px}.sn-row{display:grid;grid-template-columns:11em 1fr;gap:14px;padding:7px 0;border-top:1px solid #1E293B}.sn-row:first-of-type{border-top:0}.sn-row b{font-family:'JetBrains Mono',monospace;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:#5EEAD4;padding-top:.3em}.sn-row p{margin:0}.sn-say p{color:#fff;font-weight:500}.sn-watch b{color:#FCA5A5}.sn-ask b{color:#FCD34D}.sn-next b{color:#94A3B8}.sn-next p{color:#94A3B8}
+@media (max-width:700px){.sn-row{grid-template-columns:1fr;gap:2px}}
+/* compact stacked explain (definition + plain words + a wide table) */
+.sbody:has(.exgrid.stack) .defband { padding: 20px 36px; }
+.sbody:has(.exgrid.stack) .defband p { font-size: 28px; }
+.exgrid.stack { gap: 18px; }
+.exgrid.stack .plain { display: flex; gap: 22px; align-items: center; padding: 16px 26px; }
+.exgrid.stack .plain .ph { margin: 0; flex: none; }
+.exgrid.stack .plain p { font-size: 25px; line-height: 1.4; }
+.exgrid.stack .example { padding: 18px 26px; }
+.exgrid.stack .example .ph { margin-bottom: 10px; }
+.exgrid.stack .example .tname { font-size: 19px; }
+.exgrid.stack .example .tbl td { font-size: 20px; padding: 6px 14px; } .exgrid.stack .example .tbl th { font-size: 15px; padding: 8px 14px; }
+.exgrid.stack .ex-p { font-size: 21px; margin-top: 10px; }
+.tbl th.col-fk .badge { color: #FCD34D; }
+.tbl td.col-fk, .tbl tbody tr:nth-child(even) td.col-fk { background: #FFF8E6; font-weight: 600; color: var(--amber-d); }
+/* informal meaning next to a formal term: relation (table) */
+.inf { color: var(--teal-d); font-weight: 500; font-size: .86em; white-space: nowrap; }
+.dark .inf, .defband .inf, .cq .inf, .takeaways .inf, .summary-slide .inf { color: #5EEAD4; }
+.terms.many { gap: 12px; }
+.terms.many .ta { padding: 13px 28px; font-size: 25px; }
+.terms.many .tb { padding: 13px 28px; font-size: 28px; }
+/* --- operations (Part 3) --- */
+.opk { display: inline-block; font-family: var(--font-mono); font-weight: 700; letter-spacing: .06em; color: #fff; background: var(--teal); border-radius: 8px; padding: 3px 12px; }
+.opk.delete { background: #DC2626; } .opk.update { background: var(--amber); color: #0B1220; }
+.opcase { display: flex; flex-direction: column; gap: 20px; }
+.opline { background: var(--ink); color: #E2E8F0; border-radius: 18px; padding: 18px 26px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 23px; }
+.opline .opk { font-size: 20px; }
+.opline code { font-family: var(--font-mono); color: #FCD34D; font-size: 22px; line-height: 1.45; }
+.opline .optarget { font-family: var(--font-mono); color: #5EEAD4; font-weight: 700; }
+.optables { display: grid; gap: 28px; align-items: start; }
+.optables > * { min-width: 0; }
+.opcase .tbl td { font-size: 22px; padding: 9px 16px; } .opcase .tbl th { font-size: 16px; padding: 10px 16px; }
+.opcase .tname { font-size: 18px; }
+.opfoot { font-size: 19px; color: var(--sub); margin-top: -8px; }
+.tbl tr.newrow td { background: #E6F6F1 !important; font-weight: 600; border-top: 2px dashed #0D9488; }
+.tbl tr.newrow td:first-child::before { content: "+ "; color: #0D9488; font-weight: 700; }
+.tbl tr.delrow td { background: #FFEDD5 !important; font-weight: 600; }
+.tbl tr.delrow td:first-child::before { content: "− "; color: #C2410C; font-weight: 700; }
+.tbl tr.chgrow td { background: #FEF3C7 !important; font-weight: 600; }
+.revealed .tbl tr.newrow.isbad td, .revealed .tbl tr.chgrow.isbad td { background: #FEE2E2 !important; color: #991B1B; }
+.revealed .tbl tr.refrow td { background: #FEE2E2 !important; color: #991B1B; font-weight: 600; }
+.revealed .tbl tr.okrow td, .revealed .tbl tr.newrow.isok td, .revealed .tbl tr.chgrow.isok td { background: #CCFBF1 !important; color: #115E59; font-weight: 600; }
+.refs { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.refs-h { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+.ref { display: grid; grid-template-columns: 300px 1fr; gap: 14px; font-size: 21px; padding: 8px 12px; border-radius: 10px; background: var(--slate-t); }
+.ref b { font-size: 18px; color: var(--teal-d); }
+.revealed .ref { background: #FEE2E2; } .revealed .ref b { color: #991B1B; }
+.cwhy.vd { flex-direction: column; align-items: flex-start; gap: 8px; }
+.vb { font-size: 18px; font-weight: 700; letter-spacing: .08em; color: #fff; border-radius: 8px; padding: 4px 12px; }
+.vd-ok .vb { background: #0D9488; } .vd-no { background: #FEF2F2; border-color: #FECACA; } .vd-no .vb { background: #DC2626; } .vd-no p { color: #7F1D1D; }
+.cwhy.vd p { font-size: 23px; }
+.matrix table { width: 100%; }
+.matrix th { font-size: 18px; padding: 16px 20px; }
+.matrix td { font-size: 22px; padding: 18px 20px; vertical-align: middle; }
+.matrix td.can b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FEE2E2; color: #DC2626; margin-right: 10px; font-size: 18px; }
+.matrix td.can span { color: #7F1D1D; }
+.matrix td.cannot .no { color: var(--sub); font-size: 26px; padding-left: 10px; }
+.matrix .opk { font-size: 20px; }
+/* --- lecture text (verbatim) --- */
+.lec { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: stretch; }
+.lec.solo { grid-template-columns: minmax(0, 1fr); }
+.lecbox { background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--teal); border-radius: 18px; padding: 26px 34px; box-shadow: 0 10px 30px -20px rgba(15,23,42,.35); min-width: 0; }
+.lecbox .ph { color: var(--teal-d); } .lecbox .ph .ic { background: var(--teal); }
+.lecl { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.lecl > li { position: relative; padding-left: 30px; font-size: 28px; line-height: 1.45; color: var(--text, #0F172A); }
+.lecl > li::before { content: ""; position: absolute; left: 0; top: .55em; width: 11px; height: 11px; border-radius: 3px; background: var(--teal); }
+.lecl > li.nob { padding-left: 0; } .lecl > li.nob::before { display: none; }
+.lecl b { color: var(--teal-d); font-weight: 700; }
+.lecl ul, .lecl ol { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.lecl ul { list-style: none; } .lecl ul li { position: relative; padding-left: 28px; font-size: 25px; line-height: 1.42; color: #334155; }
+.lecl ul li::before { content: "–"; position: absolute; left: 4px; color: var(--teal); font-weight: 700; }
+.lecl ol { padding-left: 40px; } .lecl ol li { font-size: 23px; line-height: 1.42; color: #334155; padding-left: 6px; } .lecl ol li::marker { font-family: var(--font-mono); font-weight: 700; color: var(--teal-d); }
+.lec .plain p { font-size: 26px; } .lec .plain .pex { margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #FCD34D; font-size: 23px; color: #78350F; }
+.lec.small .lecl > li { font-size: 25px; } .lec.small .lecl ol li { font-size: 23px; } .lec.small .lecl { gap: 14px; }
+.lec .codeblk pre { font-size: 22px; line-height: 1.55; }
+.cwhy.vd .vlec { font-size: 23px; font-style: italic; }
+.cwhy.vd .vwhy { font-size: 20px; opacity: .9; }
+
+/* --- ER diagrams (Lecture 5) --- */
+.erwrap { display: flex; justify-content: center; }
+.erwrap figure.fig svg.diagram { height: 690px; max-width: 1700px; }
+.media figure.fig svg.diagram.er { height: 600px; max-width: 1000px; }
+.ernot table { width: 100%; } .ernot td { padding: 4px 18px; vertical-align: middle; font-size: 22px; }
+.ernot td:first-child { width: 340px; } .ernot svg.diagram { height: 78px; width: 320px; display: block; }
+.ernot.two { columns: 2; }
+.ernot2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.ernot2 .ernot td { font-size: 19px; padding: 2px 12px; } .ernot2 .ernot td:first-child { width: 270px; }
+.ernot2 .ernot svg.diagram { height: 66px; width: 260px; }
+</style></head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage" aria-live="polite">
+<section class="slide dark title-slide" data-title="Title">
+    <div class="tl">
+      <div class="rv mono over" style="--d:0">62153 · Introduction to Database Systems</div>
+      <div class="rv mono lecno" style="--d:1">LECTURE_05</div>
+      <h1 class="rv" style="--d:2">Data Modeling Using the Entity-Relationship Model</h1>
+      <p class="rv sub" style="--d:3">Conceptual design with ER diagrams: entities, attributes, keys, relationships, cardinality, participation and weak entities</p>
+      <div class="rv who" style="--d:4">Mohamed Al-Kumati</div>
+    </div>
+    <div class="mock rv" style="--d:5"><div class="mono mock-name">lecture_05</div>
+      <div class="mock-t"><div class="mr head" style="--r:0"><span><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M512 176.001C512 273.203 433.202 352 336 352c-11.22 0-22.19-1.062-32.827-3.069l-24.012 27.014A23.999 23.999 0 0 1 261.223 384H224v40c0 13.255-10.745 24-24 24h-40v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24v-78.059c0-6.365 2.529-12.47 7.029-16.971l161.802-161.802C163.108 213.814 160 195.271 160 176 160 78.798 238.797.001 335.999 0 433.488-.001 512 78.511 512 176.001zM336 128c0 26.51 21.49 48 48 48s48-21.49 48-48-21.49-48-48-48-48 21.49-48 48z"></path></svg></span></span><span></span><span></span><span></span></div><div class="mr" style="--r:1"><span><em class='pkb'></em></span><span><em style="width:50%"></em></span><span><em style="width:73%"></em></span><span><em style="width:46%"></em></span></div><div class="mr" style="--r:2"><span><em class='pkb'></em></span><span><em style="width:87%"></em></span><span><em style="width:60%"></em></span><span><em style="width:83%"></em></span></div><div class="mr" style="--r:3"><span><em class='pkb'></em></span><span><em style="width:74%"></em></span><span><em style="width:47%"></em></span><span><em style="width:70%"></em></span></div><div class="mr" style="--r:4"><span><em class='pkb'></em></span><span><em style="width:61%"></em></span><span><em style="width:84%"></em></span><span><em style="width:57%"></em></span></div><div class="mr" style="--r:5"><span><em class='pkb'></em></span><span><em style="width:48%"></em></span><span><em style="width:71%"></em></span><span><em style="width:44%"></em></span></div></div></div>
+    <aside class="snote" hidden><div class="sn-time">⏱ 1 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Open the ER lecture.</p></div><div class="sn-row sn-say"><b>Say</b><p>Today is about conceptual design: drawing the database before building it. We use the COMPANY example, which you already know as relations, and see where those relations come from.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>01 / 25</span></footer></section>
+<section class="slide light t-agenda" data-title="Outline"><header class="shead"><div class="rv mono kicker" style="--d:0">Lecture 5</div><h2 class="rv" style="--d:1">Outline</h2></header><div class="sbody"><div class="agenda">
+  <div class="tbl rv" style="--d:2"><table class="agenda-t"><thead><tr><th>id</th><th>topic</th></tr></thead><tbody>
+  <tr style="--r:0"><td class="mono id">01</td><td>The database design process</td></tr><tr style="--r:1"><td class="mono id">02</td><td>The COMPANY example</td></tr><tr style="--r:2"><td class="mono id">03</td><td>Entities and attribute types</td></tr><tr style="--r:3"><td class="mono id">04</td><td>Entity types, entity sets and keys</td></tr><tr style="--r:4"><td class="mono id">05</td><td>Relationships: instances, degree, roles</td></tr><tr style="--r:5"><td class="mono id">06</td><td>Cardinality, participation and relationship attributes</td></tr><tr style="--r:6"><td class="mono id">07</td><td>Weak entity types and the ER notation</td></tr></tbody></table></div>
+  <div class="sql rv" style="--d:3"><div class="sql-bar"><i></i><i></i><i></i><span>query.sql</span></div>
+  <pre><code><span class="c">-- this lecture</span>
+<span class="k">SELECT</span> id, topic
+<span class="k">FROM</span>   <span class="v">lecture_05</span>
+<span class="k">ORDER BY</span> id;<span class="caret"></span></code></pre>
+  <div class="sql-res">✓ 7 rows returned</div></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 1 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Give the map.</p></div><div class="sn-row sn-say"><b>Say</b><p>Until now we worked with relations, the implementation model. Today we step back to the first stage of design: the conceptual model, drawn as an ER diagram. By the end you will be able to read and draw the COMPANY ER diagram.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>02 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Data modeling using the ER model"><header class="shead"><div class="rv mono kicker" style="--d:0">Lecture 5</div><h2 class="rv" style="--d:1">Data modeling using the ER model</h2></header><div class="sbody"><div class="lec"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4</span></div><ul class="lecl"><li class="rv" style="--d:3"><b>Conceptual modeling</b> is an important phase in designing a successful <b>database application</b>: a particular database (e.g. a <b>BANK</b> database of customer accounts) plus the programs that implement its queries and updates.</li><li class="rv" style="--d:4">The <b>Entity-Relationship (ER) model</b> is a popular <b>high-level conceptual data model</b>, used for the <b>conceptual design</b> of database applications; many <b>database design tools</b> employ its concepts.</li><li class="rv" style="--d:5">We describe its basic <b>data structuring concepts</b> and <b>constraints</b>, and their use in designing <b>conceptual schemas</b>.</li></ul></div>
+  <div class="rv plain" style="--d:6"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Before we build tables, we draw a picture of the data: the things we store (entities), their properties (attributes) and how they are linked (relationships). That picture is the ER diagram, and it is the first design step for almost every database.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Why model before building.</p></div><div class="sn-row sn-say"><b>Say</b><p>Read the slide. The point: a database application is the database plus its programs, and design starts with a conceptual model, the ER model.</p></div><div class="sn-row sn-ask"><b>Ask the class</b><p>If you had to build a database for the university, what would you do before writing CREATE TABLE?</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>03 / 25</span></footer></section>
+<section class="slide light t-steps" data-title="The database design process"><header class="shead"><div class="rv mono kicker" style="--d:0">01 · The database design process</div><h2 class="rv" style="--d:1">The database design process</h2></header><div class="sbody"><div class="steps"><div class="rv step" style="--d:2"><div class="sn">1</div><h4>Requirements collection and analysis</h4><p>Designers interview prospective users and document their data requirements, as detailed and complete as possible, plus the functional requirements: the user-defined operations on the database.</p></div><div class="rv step" style="--d:3"><div class="sn">2</div><h4>Conceptual design</h4><p>Build a conceptual schema with a high-level model: entity types, relationships and constraints. No implementation details, so it is easy to understand and can be used with non-technical users.</p></div><div class="rv step" style="--d:4"><div class="sn">3</div><h4>Logical design (data model mapping)</h4><p>Transform the conceptual schema into the implementation data model of a commercial DBMS (e.g. relational). The result is a database schema.</p></div><div class="rv step" style="--d:5"><div class="sn">4</div><h4>Physical design</h4><p>Specify the internal storage structures, access paths and file organizations for the database files.</p></div></div><div class="rv callout" style="--d:6"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"></path></svg></span><span>This lecture is about step 2: conceptual design with the ER model. Step 3 produces relational schemas like the ones in Lecture 4.</span></div></div><aside class="snote" hidden><div class="sn-time">⏱ 4 min</div><div class="sn-row sn-goal"><b>Goal</b><p>The four steps.</p></div><div class="sn-row sn-say"><b>Say</b><p>Walk through the four steps. Stress the two kinds of requirements in step 1, and that the ER diagram of step 2 contains no storage details, so designers focus on the properties of the data.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>04 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="COMPANY: the requirements"><header class="shead"><div class="rv mono kicker" style="--d:0">02 · An application database example</div><h2 class="rv" style="--d:1">COMPANY: the requirements</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 2</span></div><ul class="lecl"><li class="rv" style="--d:3">The COMPANY database keeps track of a company's <b>employees</b>, <b>departments</b> and <b>projects</b>. After requirements collection and analysis, the designers stated this description of the <b>mini-world</b>:<ol><li class="rv" style="--d:4">The company is organized into <b>departments</b>. Each department has a <b>unique name</b>, a <b>unique number</b>, and a particular employee who <b>manages</b> the department. We keep track of the <b>start date</b> when that employee began managing the department. A department may have <b>several locations</b>.</li><li class="rv" style="--d:5">A department <b>controls</b> a number of <b>projects</b>, each of which has a <b>unique name</b>, a <b>unique number</b>, and a <b>single location</b>.</li><li class="rv" style="--d:6">We store each <b>employee's</b> name, social security number, address, salary, sex and birth date. An employee is assigned to <b>one department</b> but may <b>work on several projects</b>, which are not necessarily controlled by the same department. We keep track of the <b>number of hours per week</b> that an employee works on each project. We also keep track of the <b>direct supervisor</b> of each employee.</li><li class="rv" style="--d:7">We want to keep track of the <b>dependents</b> of each employee for insurance purposes. We keep each dependent's first name, sex, birth date, and relationship to the employee.</li></ol></li></ul></div>
+  <div class="rv plain" style="--d:8"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Nouns become entities and attributes; verbs (manages, controls, works on, supervises) become relationships.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 4 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read the mini-world carefully.</p></div><div class="sn-row sn-say"><b>Say</b><p>Read the four requirements. Ask students to underline nouns and circle verbs; nouns become entities and attributes, verbs become relationships.</p></div><div class="sn-row sn-watch"><b>Watch out for</b><p>Words like ‘unique’ tell us about keys; ‘several’ tells us about multivalued attributes or many-side relationships.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>05 / 25</span></footer></section>
+<section class="slide light t-er" data-title="The COMPANY ER diagram"><header class="shead"><div class="rv mono kicker" style="--d:0">02 · An application database example</div><h2 class="rv" style="--d:1">The COMPANY ER diagram</h2></header><div class="sbody"><div class="erwrap"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 1240 830" role="img" aria-label="ER schema diagram for the COMPANY database" style="height:660px"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="210" y1="120" x2="230" y2="300"/><line class="ln de" style="--e:1" pathLength="1" x1="85" y1="40" x2="210" y2="120"/><line class="ln de" style="--e:2" pathLength="1" x1="210" y1="40" x2="210" y2="120"/><line class="ln de" style="--e:3" pathLength="1" x1="335" y1="40" x2="210" y2="120"/><line class="ln de" style="--e:4" pathLength="1" x1="70" y1="255" x2="230" y2="300"/><line class="ln de" style="--e:5" pathLength="1" x1="80" y1="180" x2="230" y2="300"/><line class="ln de" style="--e:6" pathLength="1" x1="350" y1="120" x2="230" y2="300"/><line class="ln de" style="--e:7" pathLength="1" x1="390" y1="200" x2="230" y2="300"/><line class="ln de" style="--e:8" pathLength="1" x1="75" y1="340" x2="230" y2="300"/><line class="ln de" style="--e:9" pathLength="1" x1="850" y1="215" x2="960" y2="300"/><line class="ln de" style="--e:10" pathLength="1" x1="1080" y1="215" x2="960" y2="300"/><line class="ln de" style="--e:11" pathLength="1" x1="965" y1="160" x2="960" y2="300"/><line class="ln de" style="--e:12" pathLength="1" x1="1130" y1="380" x2="960" y2="300"/><line class="ln de" style="--e:13" pathLength="1" x1="820" y1="650" x2="960" y2="560"/><line class="ln de" style="--e:14" pathLength="1" x1="960" y1="680" x2="960" y2="560"/><line class="ln de" style="--e:15" pathLength="1" x1="1110" y1="640" x2="960" y2="560"/><line class="ln de" style="--e:16" pathLength="1" x1="320" y1="800" x2="520" y2="735"/><line class="ln de" style="--e:17" pathLength="1" x1="450" y1="810" x2="520" y2="735"/><line class="ln de" style="--e:18" pathLength="1" x1="600" y1="810" x2="520" y2="735"/><line class="ln de" style="--e:19" pathLength="1" x1="760" y1="800" x2="520" y2="735"/><line class="ln de" style="--e:20" pathLength="1" x1="600.9824088957529" y1="193.04546757683377" x2="290.9824088957528" y2="293.04546757683374"/><line class="ln de" style="--e:20" pathLength="1" x1="599.0175911042471" y1="186.95453242316623" x2="289.0175911042472" y2="286.95453242316626"/><line class="ln de" style="--e:21" pathLength="1" x1="600" y1="190" x2="920" y2="290"/><line class="ln de" style="--e:22" pathLength="1" x1="600" y1="330" x2="290" y2="310"/><line class="ln de" style="--e:23" pathLength="1" x1="599.8003894843034" y1="326.80623174885477" x2="919.8003894843034" y2="306.80623174885477"/><line class="ln de" style="--e:23" pathLength="1" x1="600.1996105156966" y1="333.19376825114523" x2="920.1996105156966" y2="313.19376825114523"/><line class="ln de" style="--e:24" pathLength="1" x1="560" y1="410" x2="600" y2="330"/><line class="ln de" style="--e:25" pathLength="1" x1="960" y1="430" x2="960" y2="300"/><line class="ln de" style="--e:26" pathLength="1" x1="963.2" y1="430" x2="963.2" y2="560"/><line class="ln de" style="--e:26" pathLength="1" x1="956.8" y1="430" x2="956.8" y2="560"/><line class="ln de" style="--e:27" pathLength="1" x1="618.4018294273433" y1="522.7723367076699" x2="278.4018294273432" y2="326.7723367076699"/><line class="ln de" style="--e:27" pathLength="1" x1="621.5981705726567" y1="517.2276632923301" x2="281.5981705726568" y2="321.2276632923301"/><line class="ln de" style="--e:28" pathLength="1" x1="620.3738919922157" y1="516.8219180661667" x2="960.3738919922157" y2="556.8219180661667"/><line class="ln de" style="--e:28" pathLength="1" x1="619.6261080077843" y1="523.1780819338333" x2="959.6261080077843" y2="563.1780819338333"/><line class="ln de" style="--e:29" pathLength="1" x1="720" y1="450" x2="620" y2="520"/><line class="ln de" style="--e:30" pathLength="1" x1="95" y1="560" x2="170" y2="324"/><line class="ln de" style="--e:31" pathLength="1" x1="185" y1="560" x2="225" y2="324"/><line class="ln de" style="--e:32" pathLength="1" x1="430" y1="600" x2="270" y2="324"/><line class="ln de" style="--e:33" pathLength="1" x1="432.6625609418811" y1="598.2249593720793" x2="522.6625609418811" y2="733.2249593720793"/><line class="ln de" style="--e:33" pathLength="1" x1="427.3374390581189" y1="601.7750406279207" x2="517.3374390581189" y2="736.7750406279207"/><g class="dn" style="--n:0"><rect class="ent" x="165" y="276" width="130" height="48" rx="4"/><text class="entt" x="230" y="300" font-size="16" text-anchor="middle" dominant-baseline="central">EMPLOYEE</text></g><g class="dn" style="--n:1"><rect class="ent" x="885.5" y="276" width="149" height="48" rx="4"/><text class="entt" x="960" y="300" font-size="16" text-anchor="middle" dominant-baseline="central">DEPARTMENT</text></g><g class="dn" style="--n:2"><rect class="ent" x="895" y="536" width="130" height="48" rx="4"/><text class="entt" x="960" y="560" font-size="16" text-anchor="middle" dominant-baseline="central">PROJECT</text></g><g class="dn" style="--n:3"><rect class="ent" x="451.25" y="711" width="137.5" height="48" rx="4"/><rect class="ent" x="456.25" y="716" width="127.5" height="38" rx="2"/><text class="entt" x="520" y="735" font-size="16" text-anchor="middle" dominant-baseline="central">DEPENDENT</text></g><g class="dn" style="--n:4"><polygon class="rel" points="600,152 686.75,190 600,228 513.25,190"/><text class="relt" x="600" y="190" font-size="14" text-anchor="middle" dominant-baseline="central">WORKS_FOR</text></g><g class="dn" style="--n:5"><polygon class="rel" points="600,292 675.25,330 600,368 524.75,330"/><text class="relt" x="600" y="330" font-size="14" text-anchor="middle" dominant-baseline="central">MANAGES</text></g><g class="dn" style="--n:6"><polygon class="rel" points="960,392 1041,430 960,468 879,430"/><text class="relt" x="960" y="430" font-size="14" text-anchor="middle" dominant-baseline="central">CONTROLS</text></g><g class="dn" style="--n:7"><polygon class="rel" points="620,482 701,520 620,558 539,520"/><text class="relt" x="620" y="520" font-size="14" text-anchor="middle" dominant-baseline="central">WORKS_ON</text></g><g class="dn" style="--n:8"><polygon class="rel" points="140,522 238.25,560 140,598 41.75,560"/><text class="relt" x="140" y="560" font-size="14" text-anchor="middle" dominant-baseline="central">SUPERVISION</text></g><g class="dn" style="--n:9"><polygon class="rel" points="430,562 539.75,600 430,638 320.25,600"/><polygon class="rel" points="430,569 528.55,600 430,631 331.45,600"/><text class="relt" x="430" y="600" font-size="14" text-anchor="middle" dominant-baseline="central">DEPENDENTS_OF</text></g><g class="dn" style="--n:10"><ellipse class="att" cx="210" cy="120" rx="42" ry="21"/><text class="" x="210" y="120" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text></g><g class="dn" style="--n:11"><ellipse class="att" cx="85" cy="40" rx="42" ry="21"/><text class="" x="85" y="40" font-size="15" text-anchor="middle" dominant-baseline="central">Fname</text></g><g class="dn" style="--n:12"><ellipse class="att" cx="210" cy="40" rx="42" ry="21"/><text class="" x="210" y="40" font-size="15" text-anchor="middle" dominant-baseline="central">Minit</text></g><g class="dn" style="--n:13"><ellipse class="att" cx="335" cy="40" rx="42" ry="21"/><text class="" x="335" y="40" font-size="15" text-anchor="middle" dominant-baseline="central">Lname</text></g><g class="dn" style="--n:14"><ellipse class="att" cx="70" cy="255" rx="42" ry="21"/><text class="" x="70" y="255" font-size="15" text-anchor="middle" dominant-baseline="central">Ssn</text><line class="ul" x1="57.55" y1="266" x2="82.45" y2="266"/></g><g class="dn" style="--n:15"><ellipse class="att" cx="80" cy="180" rx="42" ry="21"/><text class="" x="80" y="180" font-size="15" text-anchor="middle" dominant-baseline="central">Bdate</text></g><g class="dn" style="--n:16"><ellipse class="att" cx="350" cy="120" rx="47.099999999999994" ry="21"/><text class="" x="350" y="120" font-size="15" text-anchor="middle" dominant-baseline="central">Address</text></g><g class="dn" style="--n:17"><ellipse class="att" cx="390" cy="200" rx="42.8" ry="21"/><text class="" x="390" y="200" font-size="15" text-anchor="middle" dominant-baseline="central">Salary</text></g><g class="dn" style="--n:18"><ellipse class="att" cx="75" cy="340" rx="42" ry="21"/><text class="" x="75" y="340" font-size="15" text-anchor="middle" dominant-baseline="central">Sex</text></g><g class="dn" style="--n:19"><ellipse class="att" cx="850" cy="215" rx="42" ry="21"/><text class="" x="850" y="215" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text><line class="ul" x1="833.4" y1="226" x2="866.6" y2="226"/></g><g class="dn" style="--n:20"><ellipse class="att" cx="1080" cy="215" rx="42.8" ry="21"/><text class="" x="1080" y="215" font-size="15" text-anchor="middle" dominant-baseline="central">Number</text><line class="ul" x1="1055.1" y1="226" x2="1104.9" y2="226"/></g><g class="dn" style="--n:21"><ellipse class="att" cx="965" cy="160" rx="55.699999999999996" ry="21"/><ellipse class="att" cx="965" cy="160" rx="51.699999999999996" ry="17"/><text class="" x="965" y="160" font-size="15" text-anchor="middle" dominant-baseline="central">Locations</text></g><g class="dn" style="--n:22"><ellipse class="att der" cx="1130" cy="380" rx="98.7" ry="21"/><text class="" x="1130" y="380" font-size="15" text-anchor="middle" dominant-baseline="central">Number_of_employees</text></g><g class="dn" style="--n:23"><ellipse class="att" cx="560" cy="410" rx="60" ry="21"/><text class="" x="560" y="410" font-size="15" text-anchor="middle" dominant-baseline="central">Start_date</text></g><g class="dn" style="--n:24"><ellipse class="att" cx="820" cy="650" rx="42" ry="21"/><text class="" x="820" y="650" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text><line class="ul" x1="803.4" y1="661" x2="836.6" y2="661"/></g><g class="dn" style="--n:25"><ellipse class="att" cx="960" cy="680" rx="42.8" ry="21"/><text class="" x="960" y="680" font-size="15" text-anchor="middle" dominant-baseline="central">Number</text><line class="ul" x1="935.1" y1="691" x2="984.9" y2="691"/></g><g class="dn" style="--n:26"><ellipse class="att" cx="1110" cy="640" rx="51.4" ry="21"/><text class="" x="1110" y="640" font-size="15" text-anchor="middle" dominant-baseline="central">Location</text></g><g class="dn" style="--n:27"><ellipse class="att" cx="720" cy="450" rx="42" ry="21"/><text class="" x="720" y="450" font-size="15" text-anchor="middle" dominant-baseline="central">Hours</text></g><g class="dn" style="--n:28"><ellipse class="att" cx="320" cy="800" rx="42" ry="21"/><text class="" x="320" y="800" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text><line class="ul dash" x1="303.4" y1="811" x2="336.6" y2="811"/></g><g class="dn" style="--n:29"><ellipse class="att" cx="450" cy="810" rx="42" ry="21"/><text class="" x="450" y="810" font-size="15" text-anchor="middle" dominant-baseline="central">Sex</text></g><g class="dn" style="--n:30"><ellipse class="att" cx="600" cy="810" rx="60" ry="21"/><text class="" x="600" y="810" font-size="15" text-anchor="middle" dominant-baseline="central">Birth_date</text></g><g class="dn" style="--n:31"><ellipse class="att" cx="760" cy="800" rx="68.6" ry="21"/><text class="" x="760" y="800" font-size="15" text-anchor="middle" dominant-baseline="central">Relationship</text></g><g class="dn" style="--n:32"><text class="card" x="485.0878870417159" y="212.35803871888953" font-size="17" text-anchor="middle" dominant-baseline="central">N</text><text class="card" x="706.6732434206966" y="238.00306135642782" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="501.56746141590895" y="309.62040757921176" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="700.1534099312396" y="337.76772897844376" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="974" y="371.5" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="946" y="488.5" font-size="17" text-anchor="middle" dominant-baseline="central">N</text><text class="card" x="530.6939723728979" y="452.3580484305171" font-size="17" text-anchor="middle" dominant-baseline="central">M</text><text class="card" x="724.5172900953713" y="546.3927046442044" font-size="17" text-anchor="middle" dominant-baseline="central">N</text><text class="card" x="134.98661310280264" y="480.39986849579964" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="role" x="72.5" y="442" font-size="15" text-anchor="middle">Supervisor</text><text class="card" x="211.48398889493942" y="487.52250560196956" font-size="17" text-anchor="middle" dominant-baseline="central">N</text><text class="role" x="265" y="452" font-size="15" text-anchor="middle">Supervisee</text><text class="card" x="386.98459447685383" y="497.88386833834625" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="458.8512958792702" y="668.5158027471532" font-size="17" text-anchor="middle" dominant-baseline="central">N</text></g></svg><figcaption>Figure 1: ER schema diagram for the COMPANY database</figcaption></figure></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Show the goal of the lecture.</p></div><div class="sn-row sn-say"><b>Say</b><p>This is where we are going. Don't explain every symbol now; we build it up piece by piece. Point out the four rectangles, which are the four items of the requirements.</p></div><div class="sn-row sn-next"><b>Transition</b><p>Let us learn the pieces, starting with entities and attributes.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>06 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Entities and attributes"><header class="shead"><div class="rv mono kicker" style="--d:0">03 · Entities and attributes</div><h2 class="rv" style="--d:1">Entities and attributes</h2></header><div class="sbody"><div class="lec"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 3.1 · Figure 2</span></div><ul class="lecl"><li class="rv" style="--d:3">An <b>entity</b> is a <b>“thing” in the real world</b> (a person, car, house, job, employee). It is described by <b>attributes</b>, and a particular entity has a <b>value for each attribute</b>; these values become a major part of the stored data.</li><li class="rv" style="--d:4">Figure 2: employee <b>e1</b> has Name = “John Smith”, Address = “2311 Kirby, Houston, Texas 77001”, Age = “55”, HomePhone = “713-749-2630”. Company <b>c1</b> has Name = “Sunco Oil”, Headquarters = “Houston”, President = “John Smith”.</li><li class="rv" style="--d:5">Attribute types: <b>simple vs composite</b>, <b>single-valued vs multi-valued</b>, <b>stored vs derived</b>.</li></ul></div>
+  <div class="rv plain" style="--d:6"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>An entity is one thing we want to remember; its attributes are the properties we record about it.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Entity = thing, attribute = property.</p></div><div class="sn-row sn-say"><b>Say</b><p>Read e1 and c1. Then announce the three pairs of attribute types on the next slide.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>07 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Kinds of attributes"><header class="shead"><div class="rv mono kicker" style="--d:0">03 · Entities and attributes</div><h2 class="rv" style="--d:1">Kinds of attributes</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 3.1 · Figure 3</span></div><ul class="lecl"><li class="rv" style="--d:3"><b>Composite</b> attributes divide into smaller parts with independent meanings: Address → StreetAddress, City, State, Zip. They can form a <b>hierarchy</b> (StreetAddress → Number, Street, ApartmentNumber); the value is the <b>concatenation</b> of the parts. Attributes that are not divisible are <b>simple (atomic)</b>. In Figure 1, EMPLOYEE's <b>Name</b> is composite (Fname, Minit, Lname).</li><li class="rv" style="--d:4"><b>Single-valued</b> attributes have one value per entity (Age). <b>Multivalued</b> attributes can have a <b>set of values</b>: Colors of a two-tone car, a person's CollegeDegrees (0, 1 or more). In Figure 1, DEPARTMENT's <b>Locations</b> is multivalued.</li><li class="rv" style="--d:5">A <b>derived</b> attribute can be determined from other values: Age from today's date and the <b>stored</b> attribute BirthDate; NumberOfEmployees by <b>counting</b> related employees. In Figure 1, <b>Number_of_employees</b> is derived.</li><li class="rv" style="--d:6"><b>NULL</b> is used when a value <b>does not apply</b> (ApartmentNumber of a single-family home) or is <b>unknown</b> (John Smith's home phone).</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Composite = has parts. Multivalued = several values (double oval). Derived = can be calculated (dashed oval). NULL = not applicable or unknown.</p><p class="pex">Lecture 4 link: relation cells must be atomic, so a multivalued attribute like Locations becomes its own relation (DEPT_LOCATIONS).</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 4 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Four attribute ideas.</p></div><div class="sn-row sn-say"><b>Say</b><p>Take one bullet at a time and point at Figure 1 for each example.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>08 / 25</span></footer></section>
+<section class="slide light t-er" data-title="Attribute kinds in the COMPANY diagram"><header class="shead"><div class="rv mono kicker" style="--d:0">03 · Entities and attributes</div><h2 class="rv" style="--d:1">Attribute kinds in the COMPANY diagram</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 520" role="img" aria-label="Attribute kinds on DEPARTMENT and EMPLOYEE"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="470" y1="120" x2="620" y2="260"/><line class="ln de" style="--e:1" pathLength="1" x1="640" y1="90" x2="620" y2="260"/><line class="ln de" style="--e:2" pathLength="1" x1="800" y1="140" x2="620" y2="260"/><line class="ln de" style="--e:3" pathLength="1" x1="640" y1="420" x2="620" y2="260"/><line class="ln de" style="--e:4" pathLength="1" x1="200" y1="190" x2="200" y2="330"/><line class="ln de" style="--e:5" pathLength="1" x1="70" y1="80" x2="200" y2="190"/><line class="ln de" style="--e:6" pathLength="1" x1="200" y1="60" x2="200" y2="190"/><line class="ln de" style="--e:7" pathLength="1" x1="330" y1="80" x2="200" y2="190"/><line class="ln de" style="--e:8" pathLength="1" x1="150" y1="460" x2="200" y2="330"/><g class="dn" style="--n:0"><rect class="ent" x="545.5" y="236" width="149" height="48" rx="4"/><text class="entt" x="620" y="260" font-size="16" text-anchor="middle" dominant-baseline="central">DEPARTMENT</text></g><g class="dn" style="--n:1"><ellipse class="att" cx="470" cy="120" rx="42" ry="21"/><text class="" x="470" y="120" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text><line class="ul" x1="453.4" y1="131" x2="486.6" y2="131"/></g><g class="dn" style="--n:2"><ellipse class="att" cx="640" cy="90" rx="42.8" ry="21"/><text class="" x="640" y="90" font-size="15" text-anchor="middle" dominant-baseline="central">Number</text><line class="ul" x1="615.1" y1="101" x2="664.9" y2="101"/></g><g class="dn" style="--n:3"><ellipse class="att" cx="800" cy="140" rx="55.699999999999996" ry="21"/><ellipse class="att" cx="800" cy="140" rx="51.699999999999996" ry="17"/><text class="" x="800" y="140" font-size="15" text-anchor="middle" dominant-baseline="central">Locations</text></g><g class="dn" style="--n:4"><ellipse class="att der" cx="640" cy="420" rx="98.7" ry="21"/><text class="" x="640" y="420" font-size="15" text-anchor="middle" dominant-baseline="central">Number_of_employees</text></g><g class="dn" style="--n:5"><rect class="ent" x="135" y="306" width="130" height="48" rx="4"/><text class="entt" x="200" y="330" font-size="16" text-anchor="middle" dominant-baseline="central">EMPLOYEE</text></g><g class="dn" style="--n:6"><ellipse class="att" cx="200" cy="190" rx="42" ry="21"/><text class="" x="200" y="190" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text></g><g class="dn" style="--n:7"><ellipse class="att" cx="70" cy="80" rx="42" ry="21"/><text class="" x="70" y="80" font-size="15" text-anchor="middle" dominant-baseline="central">Fname</text></g><g class="dn" style="--n:8"><ellipse class="att" cx="200" cy="60" rx="42" ry="21"/><text class="" x="200" y="60" font-size="15" text-anchor="middle" dominant-baseline="central">Minit</text></g><g class="dn" style="--n:9"><ellipse class="att" cx="330" cy="80" rx="42" ry="21"/><text class="" x="330" y="80" font-size="15" text-anchor="middle" dominant-baseline="central">Lname</text></g><g class="dn" style="--n:10"><ellipse class="att" cx="150" cy="460" rx="42" ry="21"/><text class="" x="150" y="460" font-size="15" text-anchor="middle" dominant-baseline="central">Bdate</text></g><g class="dn" style="--n:11"></g></svg><figcaption>Part of Figure 1</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div><b>Key (underlined)</b><span>DEPARTMENT's Name and Number are each unique.</span></div></li><li class="rv" style="--d:4"><span class="pn">2</span><div><b>Multivalued (double oval)</b><span>Locations: a department may have several.</span></div></li><li class="rv" style="--d:5"><span class="pn">3</span><div><b>Derived (dashed oval)</b><span>Number_of_employees is counted, not stored.</span></div></li><li class="rv" style="--d:6"><span class="pn">4</span><div><b>Composite (ovals on an oval)</b><span>EMPLOYEE's Name = Fname, Minit, Lname.</span></div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Spot each attribute kind on the diagram.</p></div><div class="sn-row sn-say"><b>Say</b><p>Point at each oval and name its kind. Students should be able to do this in the exam.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>09 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Entity types, entity sets and ER notation"><header class="shead"><div class="rv mono kicker" style="--d:0">04 · Entity types, entity sets and keys</div><h2 class="rv" style="--d:1">Entity types, entity sets and ER notation</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 3.2 · Figures 4 and 5</span></div><ul class="lecl"><li class="rv" style="--d:3">An <b>entity type</b> defines a collection of entities that have the <b>same attributes</b>; it is described by its <b>name</b> and <b>attributes</b> (the schema). The <b>entity set</b> is the collection of all entities of that type in the database at a point in time, also called the <b>extension</b>, and usually has the same name as the type.</li><li class="rv" style="--d:4">Figure 4: EMPLOYEE (Name, Age, Salary) with e1 (John Smith, 55, 80k), e2 (Fred Brown, 40, 30K), e3 (Judy Clark, 25, 20K); COMPANY (Name, Headquarters, President) with c1 (Sunco Oil, Houston, John Smith), c2 (Fast Computer, Dallas, Bob King).</li><li class="rv" style="--d:5">ER notation: an entity type is a <b>rectangle</b>; attributes are <b>ovals</b> attached by straight lines; composite attributes are linked to their components; multivalued attributes are <b>double ovals</b>.</li><li class="rv" style="--d:6">A <b>key attribute</b> is unique for every entity of the type and is <b>underlined</b>. CAR (Figure 5) has <b>two key attributes</b>: Registration and Vehicle_id.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Entity type = the template; entity set = the entities stored now. Same idea as schema versus state in Lectures 3 and 4.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Type vs set, and the notation.</p></div><div class="sn-row sn-say"><b>Say</b><p>Link entity type to relation schema and entity set to relation state.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>10 / 25</span></footer></section>
+<section class="slide light t-er" data-title="The CAR entity type"><header class="shead"><div class="rv mono kicker" style="--d:0">04 · Entity types, entity sets and keys</div><h2 class="rv" style="--d:1">The CAR entity type</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 860 400" role="img" aria-label="The CAR entity type"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="330" y1="100" x2="430" y2="210"/><line class="ln de" style="--e:1" pathLength="1" x1="200" y1="30" x2="330" y2="100"/><line class="ln de" style="--e:2" pathLength="1" x1="380" y1="30" x2="330" y2="100"/><line class="ln de" style="--e:3" pathLength="1" x1="560" y1="100" x2="430" y2="210"/><line class="ln de" style="--e:4" pathLength="1" x1="170" y1="210" x2="430" y2="210"/><line class="ln de" style="--e:5" pathLength="1" x1="700" y1="210" x2="430" y2="210"/><line class="ln de" style="--e:6" pathLength="1" x1="330" y1="330" x2="430" y2="210"/><line class="ln de" style="--e:7" pathLength="1" x1="540" y1="330" x2="430" y2="210"/><g class="dn" style="--n:0"><rect class="ent" x="365" y="186" width="130" height="48" rx="4"/><text class="entt" x="430" y="210" font-size="16" text-anchor="middle" dominant-baseline="central">CAR</text></g><g class="dn" style="--n:1"><ellipse class="att" cx="330" cy="100" rx="68.6" ry="21"/><text class="" x="330" y="100" font-size="15" text-anchor="middle" dominant-baseline="central">Registration</text><line class="ul" x1="280.2" y1="111" x2="379.8" y2="111"/></g><g class="dn" style="--n:2"><ellipse class="att" cx="200" cy="30" rx="42" ry="21"/><text class="" x="200" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">State</text></g><g class="dn" style="--n:3"><ellipse class="att" cx="380" cy="30" rx="42.8" ry="21"/><text class="" x="380" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">Number</text></g><g class="dn" style="--n:4"><ellipse class="att" cx="560" cy="100" rx="60" ry="21"/><text class="" x="560" y="100" font-size="15" text-anchor="middle" dominant-baseline="central">Vehicle_id</text><line class="ul" x1="518.5" y1="111" x2="601.5" y2="111"/></g><g class="dn" style="--n:5"><ellipse class="att" cx="170" cy="210" rx="42" ry="21"/><text class="" x="170" y="210" font-size="15" text-anchor="middle" dominant-baseline="central">Year</text></g><g class="dn" style="--n:6"><ellipse class="att" cx="700" cy="210" rx="42" ry="21"/><text class="" x="700" y="210" font-size="15" text-anchor="middle" dominant-baseline="central">Model</text></g><g class="dn" style="--n:7"><ellipse class="att" cx="330" cy="330" rx="42" ry="21"/><ellipse class="att" cx="330" cy="330" rx="38" ry="17"/><text class="" x="330" y="330" font-size="15" text-anchor="middle" dominant-baseline="central">Color</text></g><g class="dn" style="--n:8"><ellipse class="att" cx="540" cy="330" rx="42" ry="21"/><text class="" x="540" y="330" font-size="15" text-anchor="middle" dominant-baseline="central">Make</text></g><g class="dn" style="--n:9"></g></svg><figcaption>Figure 5(a): CAR with two key attributes, Registration and Vehicle_id</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div><b>Two keys</b><span>Registration and Vehicle_id are both underlined.</span></div></li><li class="rv" style="--d:4"><span class="pn">2</span><div><b>Composite key</b><span>Registration = (Number, State): ABC 123 exists in TEXAS and NEW YORK.</span></div></li><li class="rv" style="--d:5"><span class="pn">3</span><div><b>Multivalued</b><span>Color: CAR1 is {red, black}.</span></div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read the CAR diagram.</p></div><div class="sn-row sn-say"><b>Say</b><p>Point out that a key can be composite: the registration number alone is not unique across states, but Number + State is.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>11 / 25</span></footer></section>
+<section class="slide light t-schema" data-title="Preliminary design of the entity types"><header class="shead"><div class="rv mono kicker" style="--d:0">04 · Entity types, entity sets and keys</div><h2 class="rv" style="--d:1">Preliminary design of the entity types</h2></header><div class="sbody"><div class="media"><figure class="rv fig schema" style="--d:2"><div class="rv srel" style="--d:3"><div class="tname">DEPARTMENT</div><div class="cells"><span class="pk">Name</span><span class="pk">Number</span><span class="">{Locations}</span><span class="">Manager</span><span class="">ManagerStartDate</span></div></div><div class="rv srel" style="--d:4"><div class="tname">PROJECT</div><div class="cells"><span class="pk">Name</span><span class="pk">Number</span><span class="">Location</span><span class="">ControllingDepartment</span></div></div><div class="rv srel" style="--d:5"><div class="tname">EMPLOYEE</div><div class="cells"><span class="">Name (FName, MInit, LName)</span><span class="pk">SSN</span><span class="">Sex</span><span class="">Address</span><span class="">Salary</span><span class="">BirthDate</span><span class="">Department</span><span class="">Supervisor</span><span class="">{WorksOn (Project, Hours)}</span></div></div><div class="rv srel" style="--d:6"><div class="tname">DEPENDENT</div><div class="cells"><span class="">Employee</span><span class="">DependentName</span><span class="">Sex</span><span class="">BirthDate</span><span class="">Relationship</span></div></div><figcaption>Figure 6: preliminary design of entity types for the COMPANY database ({ } = multivalued, ( ) = composite)</figcaption></figure><ol class="points"><li class="rv" style="--d:7"><span class="pn">1</span><div>Four entity types, one per requirement. Name and Number are separate keys of DEPARTMENT and PROJECT.</div></li><li class="rv" style="--d:8"><span class="pn">2</span><div>Name is composite after asking the users; Address is not.</div></li><li class="rv" style="--d:9"><span class="pn">3</span><div>WorksOn (Project, Hours) is a multivalued composite attribute of EMPLOYEE (or Workers on PROJECT).</div></li><li class="rv" style="--d:10"><span class="pn">4</span><div>Manager, ControllingDepartment, Department and Supervisor refer to other entities.</div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read Figure 6.</p></div><div class="sn-row sn-say"><b>Say</b><p>Ask students to find every attribute that actually refers to another entity type. Those will become relationships.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>12 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Relationship types, sets and instances"><header class="shead"><div class="rv mono kicker" style="--d:0">05 · Relationships</div><h2 class="rv" style="--d:1">Relationship types, sets and instances</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4 · 4.1</span></div><ul class="lecl"><li class="rv" style="--d:3">Whenever an <b>attribute of one entity type refers to another entity type</b>, a relationship exists (Manager, ControllingDepartment, Supervisor, Department). In the ER model these references are represented <b>as relationships, not attributes</b>.</li><li class="rv" style="--d:4">A <b>relationship type R</b> among entity types E1, …, En defines a <b>relationship set</b> of associations among their entities. Each <b>relationship instance ri</b> includes <b>exactly one entity from each participating type</b> and states that they are related in the mini-world.</li><li class="rv" style="--d:5">Example: <b>WORKS_FOR</b> associates each EMPLOYEE with the DEPARTMENT the employee works for (Figure 7).</li><li class="rv" style="--d:6">In ER diagrams, relationship types are <b>diamonds</b> connected by straight lines to the participating entity types.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Type, set and instance work like for entities: WORKS_FOR is the type (a diamond), its set is every ‘employee works for department’ link stored now, and one instance is one link, like e1 works for d1.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Relationship type / set / instance.</p></div><div class="sn-row sn-say"><b>Say</b><p>Parallel with entities: entity type ↔ relationship type; entity set ↔ relationship set; entity ↔ relationship instance.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>13 / 25</span></footer></section>
+<section class="slide light t-inst" data-title="WORKS_FOR instances"><header class="shead"><div class="rv mono kicker" style="--d:0">05 · Relationships</div><h2 class="rv" style="--d:1">WORKS_FOR instances</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 600" role="img" aria-label="WORKS_FOR instances"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><ellipse class="set" cx="150" cy="320" rx="100" ry="250"/><text class="seth" x="150" y="56" font-size="16" text-anchor="middle">EMPLOYEE</text></g><g class="dn" style="--n:1"><ellipse class="rset" cx="450" cy="320" rx="85" ry="250"/><text class="seth" x="450" y="56" font-size="16" text-anchor="middle">WORKS_FOR</text></g><g class="dn" style="--n:2"><ellipse class="set" cx="750" cy="320" rx="100" ry="250"/><text class="seth" x="750" y="56" font-size="16" text-anchor="middle">DEPARTMENT</text></g><line class="il de" style="--e:0" pathLength="1" x1="160" y1="138.71428571428572" x2="450" y2="138.71428571428572"/><line class="il de" style="--e:0" pathLength="1" x1="740" y1="179.66666666666669" x2="450" y2="138.71428571428572"/><line class="il de" style="--e:1" pathLength="1" x1="160" y1="200.14285714285717" x2="450" y2="200.14285714285717"/><line class="il de" style="--e:1" pathLength="1" x1="740" y1="323.00000000000006" x2="450" y2="200.14285714285717"/><line class="il de" style="--e:2" pathLength="1" x1="160" y1="261.57142857142856" x2="450" y2="261.57142857142856"/><line class="il de" style="--e:2" pathLength="1" x1="740" y1="179.66666666666669" x2="450" y2="261.57142857142856"/><line class="il de" style="--e:3" pathLength="1" x1="160" y1="323" x2="450" y2="323"/><line class="il de" style="--e:3" pathLength="1" x1="740" y1="323.00000000000006" x2="450" y2="323"/><line class="il de" style="--e:4" pathLength="1" x1="160" y1="384.42857142857144" x2="450" y2="384.42857142857144"/><line class="il de" style="--e:4" pathLength="1" x1="740" y1="466.33333333333337" x2="450" y2="384.42857142857144"/><line class="il de" style="--e:5" pathLength="1" x1="160" y1="445.8571428571429" x2="450" y2="445.8571428571429"/><line class="il de" style="--e:5" pathLength="1" x1="740" y1="179.66666666666669" x2="450" y2="445.8571428571429"/><line class="il de" style="--e:6" pathLength="1" x1="160" y1="507.2857142857142" x2="450" y2="507.2857142857142"/><line class="il de" style="--e:6" pathLength="1" x1="740" y1="466.33333333333337" x2="450" y2="507.2857142857142"/><g class="dn" style="--n:0"><circle class="dot" cx="160" cy="138.71428571428572" r="5.5"/><text class="it" x="146" y="138.71428571428572" text-anchor="end" dominant-baseline="central">e1</text><circle class="dot" cx="160" cy="200.14285714285717" r="5.5"/><text class="it" x="146" y="200.14285714285717" text-anchor="end" dominant-baseline="central">e2</text><circle class="dot" cx="160" cy="261.57142857142856" r="5.5"/><text class="it" x="146" y="261.57142857142856" text-anchor="end" dominant-baseline="central">e3</text><circle class="dot" cx="160" cy="323" r="5.5"/><text class="it" x="146" y="323" text-anchor="end" dominant-baseline="central">e4</text><circle class="dot" cx="160" cy="384.42857142857144" r="5.5"/><text class="it" x="146" y="384.42857142857144" text-anchor="end" dominant-baseline="central">e5</text><circle class="dot" cx="160" cy="445.8571428571429" r="5.5"/><text class="it" x="146" y="445.8571428571429" text-anchor="end" dominant-baseline="central">e6</text><circle class="dot" cx="160" cy="507.2857142857142" r="5.5"/><text class="it" x="146" y="507.2857142857142" text-anchor="end" dominant-baseline="central">e7</text><text class="it" x="150" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:1"><rect class="rsq" x="444" y="132.71428571428572" width="12" height="12"/><text class="it" x="450" y="126.71428571428572" text-anchor="middle">r1</text><rect class="rsq" x="444" y="194.14285714285717" width="12" height="12"/><text class="it" x="450" y="188.14285714285717" text-anchor="middle">r2</text><rect class="rsq" x="444" y="255.57142857142856" width="12" height="12"/><text class="it" x="450" y="249.57142857142856" text-anchor="middle">r3</text><rect class="rsq" x="444" y="317" width="12" height="12"/><text class="it" x="450" y="311" text-anchor="middle">r4</text><rect class="rsq" x="444" y="378.42857142857144" width="12" height="12"/><text class="it" x="450" y="372.42857142857144" text-anchor="middle">r5</text><rect class="rsq" x="444" y="439.8571428571429" width="12" height="12"/><text class="it" x="450" y="433.8571428571429" text-anchor="middle">r6</text><rect class="rsq" x="444" y="501.2857142857142" width="12" height="12"/><text class="it" x="450" y="495.2857142857142" text-anchor="middle">r7</text><text class="it" x="450" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:2"><circle class="dot" cx="740" cy="179.66666666666669" r="5.5"/><text class="it" x="754" y="179.66666666666669" text-anchor="start" dominant-baseline="central">d1</text><circle class="dot" cx="740" cy="323.00000000000006" r="5.5"/><text class="it" x="754" y="323.00000000000006" text-anchor="start" dominant-baseline="central">d2</text><circle class="dot" cx="740" cy="466.33333333333337" r="5.5"/><text class="it" x="754" y="466.33333333333337" text-anchor="start" dominant-baseline="central">d3</text><text class="it" x="750" y="548" text-anchor="middle">⋮</text></g></svg><figcaption>Figure 7: some instances of the WORKS_FOR relationship between EMPLOYEE and DEPARTMENT</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div>e1, e3 and e6 work for d1.</div></li><li class="rv" style="--d:4"><span class="pn">2</span><div>e2 and e4 work for d2.</div></li><li class="rv" style="--d:5"><span class="pn">3</span><div>e5 and e7 work for d3.</div></li><li class="rv" style="--d:6"><span class="pn">4</span><div>Each instance ri joins exactly one employee and one department.</div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read Figure 7.</p></div><div class="sn-row sn-say"><b>Say</b><p>Follow one line: e1 → r1 → d1. Every square has exactly two lines, one to each participating entity type.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>14 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Degree, role names and recursive relationships"><header class="shead"><div class="rv mono kicker" style="--d:0">05 · Relationships</div><h2 class="rv" style="--d:1">Degree, role names and recursive relationships</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4.2 · Figures 8 and 9</span></div><ul class="lecl"><li class="rv" style="--d:3">The <b>degree</b> of a relationship type is the <b>number of participating entity types</b>: degree two is <b>binary</b> (WORKS_FOR), degree three is <b>ternary</b>. Example: <b>SUPPLY</b> associates a supplier s, a part p and a project j whenever s supplies p to j.</li><li class="rv" style="--d:4"><b>Relationships as attributes:</b> WORKS_FOR can be seen as an attribute Department of EMPLOYEE whose <b>value set</b> is the set of all department entities.</li><li class="rv" style="--d:5">Each participating entity type plays a <b>role</b>; the <b>role name</b> explains what the relationship means (in WORKS_FOR: employee/worker and department/employer).</li><li class="rv" style="--d:6">A <b>recursive relationship</b> relates entities of the <b>same entity type</b>: <b>SUPERVISION</b> between EMPLOYEE as <b>supervisor (1)</b> and EMPLOYEE as <b>supervisee (2)</b>. Each instance joins two different employees with two lines, one per role.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Count the entity types on the diamond for the degree. Role names matter most when a type is linked to itself. Don't confuse relationship degree with relation degree (Lecture 4), which counts attributes.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 4 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Degree, roles, recursion.</p></div><div class="sn-row sn-say"><b>Say</b><p>The ‘relationship as attribute’ view is the bridge to foreign keys (EMPLOYEE.Dno).</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>15 / 25</span></footer></section>
+<section class="slide light t-inst" data-title="A recursive relationship: SUPERVISION"><header class="shead"><div class="rv mono kicker" style="--d:0">05 · Relationships</div><h2 class="rv" style="--d:1">A recursive relationship: SUPERVISION</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 600" role="img" aria-label="SUPERVISION instances"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><ellipse class="set" cx="150" cy="320" rx="100" ry="250"/><text class="seth" x="150" y="56" font-size="16" text-anchor="middle">EMPLOYEE (1 · supervisor)</text></g><g class="dn" style="--n:1"><ellipse class="rset" cx="450" cy="320" rx="85" ry="250"/><text class="seth" x="450" y="56" font-size="16" text-anchor="middle">SUPERVISION</text></g><g class="dn" style="--n:2"><ellipse class="set" cx="750" cy="320" rx="100" ry="250"/><text class="seth" x="750" y="56" font-size="16" text-anchor="middle">EMPLOYEE (2 · supervisee)</text></g><line class="il de" style="--e:0" pathLength="1" x1="160" y1="138.71428571428572" x2="450" y2="143.83333333333334"/><line class="il de r2" style="--e:0" pathLength="1" x1="740" y1="200.14285714285717" x2="450" y2="143.83333333333334"/><line class="il de" style="--e:1" pathLength="1" x1="160" y1="138.71428571428572" x2="450" y2="215.50000000000003"/><line class="il de r2" style="--e:1" pathLength="1" x1="740" y1="261.57142857142856" x2="450" y2="215.50000000000003"/><line class="il de" style="--e:2" pathLength="1" x1="160" y1="323" x2="450" y2="287.1666666666667"/><line class="il de r2" style="--e:2" pathLength="1" x1="740" y1="445.8571428571429" x2="450" y2="287.1666666666667"/><line class="il de" style="--e:3" pathLength="1" x1="160" y1="323" x2="450" y2="358.8333333333333"/><line class="il de r2" style="--e:3" pathLength="1" x1="740" y1="507.2857142857142" x2="450" y2="358.8333333333333"/><line class="il de" style="--e:4" pathLength="1" x1="160" y1="384.42857142857144" x2="450" y2="430.5"/><line class="il de r2" style="--e:4" pathLength="1" x1="740" y1="138.71428571428572" x2="450" y2="430.5"/><line class="il de" style="--e:5" pathLength="1" x1="160" y1="384.42857142857144" x2="450" y2="502.1666666666667"/><line class="il de r2" style="--e:5" pathLength="1" x1="740" y1="323" x2="450" y2="502.1666666666667"/><g class="dn" style="--n:0"><circle class="dot" cx="160" cy="138.71428571428572" r="5.5"/><text class="it" x="146" y="138.71428571428572" text-anchor="end" dominant-baseline="central">e1</text><circle class="dot" cx="160" cy="200.14285714285717" r="5.5"/><text class="it" x="146" y="200.14285714285717" text-anchor="end" dominant-baseline="central">e2</text><circle class="dot" cx="160" cy="261.57142857142856" r="5.5"/><text class="it" x="146" y="261.57142857142856" text-anchor="end" dominant-baseline="central">e3</text><circle class="dot" cx="160" cy="323" r="5.5"/><text class="it" x="146" y="323" text-anchor="end" dominant-baseline="central">e4</text><circle class="dot" cx="160" cy="384.42857142857144" r="5.5"/><text class="it" x="146" y="384.42857142857144" text-anchor="end" dominant-baseline="central">e5</text><circle class="dot" cx="160" cy="445.8571428571429" r="5.5"/><text class="it" x="146" y="445.8571428571429" text-anchor="end" dominant-baseline="central">e6</text><circle class="dot" cx="160" cy="507.2857142857142" r="5.5"/><text class="it" x="146" y="507.2857142857142" text-anchor="end" dominant-baseline="central">e7</text><text class="it" x="150" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:1"><rect class="rsq" x="444" y="137.83333333333334" width="12" height="12"/><text class="it" x="450" y="131.83333333333334" text-anchor="middle">r1</text><rect class="rsq" x="444" y="209.50000000000003" width="12" height="12"/><text class="it" x="450" y="203.50000000000003" text-anchor="middle">r2</text><rect class="rsq" x="444" y="281.1666666666667" width="12" height="12"/><text class="it" x="450" y="275.1666666666667" text-anchor="middle">r3</text><rect class="rsq" x="444" y="352.8333333333333" width="12" height="12"/><text class="it" x="450" y="346.8333333333333" text-anchor="middle">r4</text><rect class="rsq" x="444" y="424.5" width="12" height="12"/><text class="it" x="450" y="418.5" text-anchor="middle">r5</text><rect class="rsq" x="444" y="496.1666666666667" width="12" height="12"/><text class="it" x="450" y="490.1666666666667" text-anchor="middle">r6</text><text class="it" x="450" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:2"><circle class="dot" cx="740" cy="138.71428571428572" r="5.5"/><text class="it" x="754" y="138.71428571428572" text-anchor="start" dominant-baseline="central">e1</text><circle class="dot" cx="740" cy="200.14285714285717" r="5.5"/><text class="it" x="754" y="200.14285714285717" text-anchor="start" dominant-baseline="central">e2</text><circle class="dot" cx="740" cy="261.57142857142856" r="5.5"/><text class="it" x="754" y="261.57142857142856" text-anchor="start" dominant-baseline="central">e3</text><circle class="dot" cx="740" cy="323" r="5.5"/><text class="it" x="754" y="323" text-anchor="start" dominant-baseline="central">e4</text><circle class="dot" cx="740" cy="384.42857142857144" r="5.5"/><text class="it" x="754" y="384.42857142857144" text-anchor="start" dominant-baseline="central">e5</text><circle class="dot" cx="740" cy="445.8571428571429" r="5.5"/><text class="it" x="754" y="445.8571428571429" text-anchor="start" dominant-baseline="central">e6</text><circle class="dot" cx="740" cy="507.2857142857142" r="5.5"/><text class="it" x="754" y="507.2857142857142" text-anchor="start" dominant-baseline="central">e7</text><text class="it" x="750" y="548" text-anchor="middle">⋮</text></g></svg><figcaption>Figure 9 as two columns: the same EMPLOYEE set in role 1 (supervisor, dark lines) and role 2 (supervisee, orange lines)</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div>e1 supervises e2 and e3.</div></li><li class="rv" style="--d:4"><span class="pn">2</span><div>e4 supervises e6 and e7.</div></li><li class="rv" style="--d:5"><span class="pn">3</span><div>e5 supervises e1 and e4.</div></li><li class="rv" style="--d:6"><span class="pn">4</span><div>e1 and e4 are both a supervisor and a supervisee.</div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read the supervision instances.</p></div><div class="sn-row sn-say"><b>Say</b><p>The handout draws one EMPLOYEE set with lines marked 1 and 2. Here the same set is drawn twice, once per role, which is easier to follow. Point at e1: supervisor in r1 and r2, supervisee in r5.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>16 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Cardinality ratio"><header class="shead"><div class="rv mono kicker" style="--d:0">06 · Constraints and relationship attributes</div><h2 class="rv" style="--d:1">Cardinality ratio</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4.3 · Figures 10 and 11</span></div><ul class="lecl"><li class="rv" style="--d:3">Relationship constraints limit the possible combinations of entities in a relationship set. The two main types are <b>cardinality ratio</b> and <b>participation</b>.</li><li class="rv" style="--d:4">The <b>cardinality ratio</b> of a binary relationship is the <b>number of relationship instances an entity can participate in</b>. Possible ratios: <b>1:1, 1:N, N:1, M:N</b>.</li><li class="rv" style="--d:5"><b>WORKS_FOR</b> (DEPARTMENT:EMPLOYEE) is <b>1:N</b>: a department employs many employees; an employee works for one department. <b>MANAGES</b> is <b>1:1</b>: an employee manages at most one department, and a department has one manager. <b>WORKS_ON</b> is <b>M:N</b>: an employee works on several projects, and a project has several employees.</li><li class="rv" style="--d:6">Cardinality ratios are shown by writing <b>1, M and N</b> on the diamonds' lines.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Cardinality answers ‘how many?’ from each side.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>1:1, 1:N, M:N.</p></div><div class="sn-row sn-say"><b>Say</b><p>Read each ratio in both directions, then show the WORKS_ON instances.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>17 / 25</span></footer></section>
+<section class="slide light t-inst" data-title="An M:N relationship: WORKS_ON"><header class="shead"><div class="rv mono kicker" style="--d:0">06 · Constraints and relationship attributes</div><h2 class="rv" style="--d:1">An M:N relationship: WORKS_ON</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 600" role="img" aria-label="WORKS_ON instances"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><ellipse class="set" cx="150" cy="320" rx="100" ry="250"/><text class="seth" x="150" y="56" font-size="16" text-anchor="middle">EMPLOYEE</text></g><g class="dn" style="--n:1"><ellipse class="rset" cx="450" cy="320" rx="85" ry="250"/><text class="seth" x="450" y="56" font-size="16" text-anchor="middle">WORKS_ON</text></g><g class="dn" style="--n:2"><ellipse class="set" cx="750" cy="320" rx="100" ry="250"/><text class="seth" x="750" y="56" font-size="16" text-anchor="middle">PROJECT</text></g><line class="il de" style="--e:0" pathLength="1" x1="160" y1="161.75" x2="450" y2="138.71428571428572"/><line class="il de" style="--e:0" pathLength="1" x1="740" y1="161.75" x2="450" y2="138.71428571428572"/><line class="il de" style="--e:1" pathLength="1" x1="160" y1="269.25" x2="450" y2="200.14285714285717"/><line class="il de" style="--e:1" pathLength="1" x1="740" y1="161.75" x2="450" y2="200.14285714285717"/><line class="il de" style="--e:2" pathLength="1" x1="160" y1="269.25" x2="450" y2="261.57142857142856"/><line class="il de" style="--e:2" pathLength="1" x1="740" y1="484.25" x2="450" y2="261.57142857142856"/><line class="il de" style="--e:3" pathLength="1" x1="160" y1="376.75" x2="450" y2="323"/><line class="il de" style="--e:3" pathLength="1" x1="740" y1="269.25" x2="450" y2="323"/><line class="il de" style="--e:4" pathLength="1" x1="160" y1="376.75" x2="450" y2="384.42857142857144"/><line class="il de" style="--e:4" pathLength="1" x1="740" y1="376.75" x2="450" y2="384.42857142857144"/><line class="il de" style="--e:5" pathLength="1" x1="160" y1="376.75" x2="450" y2="445.8571428571429"/><line class="il de" style="--e:5" pathLength="1" x1="740" y1="484.25" x2="450" y2="445.8571428571429"/><line class="il de" style="--e:6" pathLength="1" x1="160" y1="484.25" x2="450" y2="507.2857142857142"/><line class="il de" style="--e:6" pathLength="1" x1="740" y1="376.75" x2="450" y2="507.2857142857142"/><g class="dn" style="--n:0"><circle class="dot" cx="160" cy="161.75" r="5.5"/><text class="it" x="146" y="161.75" text-anchor="end" dominant-baseline="central">e1</text><circle class="dot" cx="160" cy="269.25" r="5.5"/><text class="it" x="146" y="269.25" text-anchor="end" dominant-baseline="central">e2</text><circle class="dot" cx="160" cy="376.75" r="5.5"/><text class="it" x="146" y="376.75" text-anchor="end" dominant-baseline="central">e3</text><circle class="dot" cx="160" cy="484.25" r="5.5"/><text class="it" x="146" y="484.25" text-anchor="end" dominant-baseline="central">e4</text><text class="it" x="150" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:1"><rect class="rsq" x="444" y="132.71428571428572" width="12" height="12"/><text class="it" x="450" y="126.71428571428572" text-anchor="middle">r1</text><rect class="rsq" x="444" y="194.14285714285717" width="12" height="12"/><text class="it" x="450" y="188.14285714285717" text-anchor="middle">r2</text><rect class="rsq" x="444" y="255.57142857142856" width="12" height="12"/><text class="it" x="450" y="249.57142857142856" text-anchor="middle">r3</text><rect class="rsq" x="444" y="317" width="12" height="12"/><text class="it" x="450" y="311" text-anchor="middle">r4</text><rect class="rsq" x="444" y="378.42857142857144" width="12" height="12"/><text class="it" x="450" y="372.42857142857144" text-anchor="middle">r5</text><rect class="rsq" x="444" y="439.8571428571429" width="12" height="12"/><text class="it" x="450" y="433.8571428571429" text-anchor="middle">r6</text><rect class="rsq" x="444" y="501.2857142857142" width="12" height="12"/><text class="it" x="450" y="495.2857142857142" text-anchor="middle">r7</text><text class="it" x="450" y="548" text-anchor="middle">⋮</text></g><g class="dn" style="--n:2"><circle class="dot" cx="740" cy="161.75" r="5.5"/><text class="it" x="754" y="161.75" text-anchor="start" dominant-baseline="central">p1</text><circle class="dot" cx="740" cy="269.25" r="5.5"/><text class="it" x="754" y="269.25" text-anchor="start" dominant-baseline="central">p2</text><circle class="dot" cx="740" cy="376.75" r="5.5"/><text class="it" x="754" y="376.75" text-anchor="start" dominant-baseline="central">p3</text><circle class="dot" cx="740" cy="484.25" r="5.5"/><text class="it" x="754" y="484.25" text-anchor="start" dominant-baseline="central">p4</text><text class="it" x="750" y="548" text-anchor="middle">⋮</text></g></svg><figcaption>Figure 11 idea: the M:N relationship WORKS_ON between EMPLOYEE and PROJECT (instance values are an illustration)</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div>e3 works on three projects.</div></li><li class="rv" style="--d:4"><span class="pn">2</span><div>p1 and p4 each have two employees.</div></li><li class="rv" style="--d:5"><span class="pn">3</span><div>Many on both sides: M:N.</div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>M:N with instances.</p></div><div class="sn-row sn-say"><b>Say</b><p>Count lines per dot on each side. Several on both sides means M:N.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>18 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Participation constraint"><header class="shead"><div class="rv mono kicker" style="--d:0">06 · Constraints and relationship attributes</div><h2 class="rv" style="--d:1">Participation constraint</h2></header><div class="sbody"><div class="lec"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4.3</span></div><ul class="lecl"><li class="rv" style="--d:3">The <b>participation constraint</b> specifies whether an entity's <b>existence depends</b> on being related to another entity via the relationship: <b>total</b> or <b>partial</b>.</li><li class="rv" style="--d:4">If every employee must work for a department, EMPLOYEE's participation in WORKS_FOR is <b>total</b> (also called <b>existence dependency</b>). Not every employee manages a department, so EMPLOYEE's participation in MANAGES is <b>partial</b>.</li><li class="rv" style="--d:5">Total participation is drawn as a <b>double line</b>; partial participation as a <b>single line</b>.</li></ul></div>
+  <div class="rv plain" style="--d:6"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>Cardinality is about the maximum (one or many); participation is about the minimum (may an entity take part zero times?).</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Total vs partial.</p></div><div class="sn-row sn-say"><b>Say</b><p>Cardinality is about maximum (one or many); participation is about minimum (zero allowed or not).</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>19 / 25</span></footer></section>
+<section class="slide light t-er" data-title="Total and partial participation"><header class="shead"><div class="rv mono kicker" style="--d:0">06 · Constraints and relationship attributes</div><h2 class="rv" style="--d:1">Total and partial participation</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 420" role="img" aria-label="Total and partial participation"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="451.2723438004298" y1="82.93617800099176" x2="151.27234380042975" y2="212.93617800099176"/><line class="ln de" style="--e:0" pathLength="1" x1="448.7276561995702" y1="77.06382199900824" x2="148.72765619957025" y2="207.06382199900824"/><line class="ln de" style="--e:1" pathLength="1" x1="450" y1="80" x2="750" y2="210"/><line class="ln de" style="--e:2" pathLength="1" x1="450" y1="340" x2="150" y2="210"/><line class="ln de" style="--e:3" pathLength="1" x1="448.7276561995702" y1="337.06382199900827" x2="748.7276561995702" y2="207.06382199900824"/><line class="ln de" style="--e:3" pathLength="1" x1="451.2723438004298" y1="342.93617800099173" x2="751.2723438004298" y2="212.93617800099176"/><g class="dn" style="--n:0"><rect class="ent" x="85" y="186" width="130" height="48" rx="4"/><text class="entt" x="150" y="210" font-size="16" text-anchor="middle" dominant-baseline="central">EMPLOYEE</text></g><g class="dn" style="--n:1"><rect class="ent" x="675.5" y="186" width="149" height="48" rx="4"/><text class="entt" x="750" y="210" font-size="16" text-anchor="middle" dominant-baseline="central">DEPARTMENT</text></g><g class="dn" style="--n:2"><polygon class="rel" points="450,42 536.75,80 450,118 363.25,80"/><text class="relt" x="450" y="80" font-size="14" text-anchor="middle" dominant-baseline="central">WORKS_FOR</text></g><g class="dn" style="--n:3"><polygon class="rel" points="450,302 525.25,340 450,378 374.75,340"/><text class="relt" x="450" y="340" font-size="14" text-anchor="middle" dominant-baseline="central">MANAGES</text></g><g class="dn" style="--n:4"><text class="card" x="337.34830111536604" y="113.55780564068769" font-size="17" text-anchor="middle" dominant-baseline="central">N</text><text class="card" x="551.5186906308736" y="139.24936314936556" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="358.1632551128121" y="284.94614667289824" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="552.9697531409482" y="310.6377041815761" font-size="17" text-anchor="middle" dominant-baseline="central">1</text></g></svg><figcaption>Part of Figure 1: double line = total, single line = partial</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div><b>EMPLOYEE in WORKS_FOR: total</b><span>Every employee works for a department (double line).</span></div></li><li class="rv" style="--d:4"><span class="pn">2</span><div><b>EMPLOYEE in MANAGES: partial</b><span>Only some employees manage (single line).</span></div></li><li class="rv" style="--d:5"><span class="pn">3</span><div><b>DEPARTMENT in MANAGES: total</b><span>Every department has a manager (double line).</span></div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read the lines.</p></div><div class="sn-row sn-say"><b>Say</b><p>Point at the double lines. Ask: is DEPARTMENT's participation in WORKS_FOR total in Figure 1? (No, single line.)</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>20 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Attributes of relationship types"><header class="shead"><div class="rv mono kicker" style="--d:0">06 · Constraints and relationship attributes</div><h2 class="rv" style="--d:1">Attributes of relationship types</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 4.4</span></div><ul class="lecl"><li class="rv" style="--d:3">Relationship types can have <b>attributes</b>: <b>Hours</b> of WORKS_ON (hours per week on a project), <b>StartDate</b> of MANAGES.</li><li class="rv" style="--d:4">For <b>1:1</b> relationships, the attribute can be <b>migrated</b> to either entity type (Start_date to EMPLOYEE or DEPARTMENT), since each entity takes part in at most one instance.</li><li class="rv" style="--d:5">For <b>1:N</b> relationships, it can be migrated <b>only to the N-side</b> (a WORKS_FOR Start_date could go to EMPLOYEE). In 1:1 and 1:N, the placement is the <b>designer's subjective choice</b>.</li><li class="rv" style="--d:6">For <b>M:N</b> relationships, attributes determined by the <b>combination</b> of entities <b>must stay on the relationship</b>: Hours depends on the employee-project pair.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>1:1 → either side. 1:N → only the N side. M:N → must stay on the relationship.</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Migration rules.</p></div><div class="sn-row sn-say"><b>Say</b><p>Use the rule of thumb: an attribute can move to an entity only if that entity takes part in at most one instance.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>21 / 25</span></footer></section>
+<section class="slide light t-lecture" data-title="Weak entity types"><header class="shead"><div class="rv mono kicker" style="--d:0">07 · Weak entity types and notation</div><h2 class="rv" style="--d:1">Weak entity types</h2></header><div class="sbody"><div class="lec small"><div class="rv lecbox" style="--d:2"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"></path></svg></span><span>From the lecture · Handout · 5</span></div><ul class="lecl"><li class="rv" style="--d:3"><b>Weak entity types</b> have <b>no key attributes of their own</b>; <b>strong</b> entity types do. Weak entities are identified through an <b>owner (identifying) entity type</b> plus some of their own attribute values, via the <b>identifying relationship</b>.</li><li class="rv" style="--d:4">A weak entity type always has <b>total participation</b> in its identifying relationship. But not every existence dependency makes a weak entity: <b>DRIVER_LICENSE</b> needs a PERSON yet has its own key (LicenseNumber).</li><li class="rv" style="--d:5"><b>DEPENDENT</b> (Name, BirthDate, Sex, Relationship) is related 1:N to EMPLOYEE. Two dependents of different employees may share all values; they are told apart by their <b>owner</b> employee.</li><li class="rv" style="--d:6">The <b>partial key</b> identifies weak entities of the <b>same owner</b>: Name of DEPENDENT. Weak entity types and identifying relationships have <b>double lines</b>; the partial key is <b>underlined with a dashed line</b>.</li></ul></div>
+  <div class="rv plain" style="--d:7"><div class="ph"><span class="ic" aria-hidden="true"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 352 512" color="currentColor" style="color:currentColor" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96.06 454.35c.01 6.29 1.87 12.45 5.36 17.69l17.09 25.69a31.99 31.99 0 0 0 26.64 14.28h61.71a31.99 31.99 0 0 0 26.64-14.28l17.09-25.69a31.989 31.989 0 0 0 5.36-17.69l.04-38.35H96.01l.05 38.35zM0 176c0 44.37 16.45 84.85 43.56 115.78 16.52 18.85 42.36 58.23 52.21 91.45.04.26.07.52.11.78h160.24c.04-.26.07-.51.11-.78 9.85-33.22 35.69-72.6 52.21-91.45C335.55 260.85 352 220.37 352 176 352 78.61 272.91-.3 175.45 0 73.44.31 0 82.97 0 176zm176-80c-44.11 0-80 35.89-80 80 0 8.84-7.16 16-16 16s-16-7.16-16-16c0-61.76 50.24-112 112-112 8.84 0 16 7.16 16 16s-7.16 16-16 16z"></path></svg></span><span>In plain words</span></div><p>A dependent is identified by owner + first name. In the relational schema that becomes DEPENDENT's primary key (Essn, Dependent_name).</p></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 4 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Weak entities.</p></div><div class="sn-row sn-say"><b>Say</b><p>Use the driver's license trap, then show the diagram.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>22 / 25</span></footer></section>
+<section class="slide light t-er" data-title="The weak entity type on the diagram"><header class="shead"><div class="rv mono kicker" style="--d:0">07 · Weak entity types and notation</div><h2 class="rv" style="--d:1">The weak entity type on the diagram</h2></header><div class="sbody"><div class="media"><figure class="rv fig" style="--d:2"><svg class="diagram er" viewBox="0 0 900 470" role="img" aria-label="The weak entity type DEPENDENT"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="250" y1="50" x2="450" y2="50"/><line class="ln de" style="--e:1" pathLength="1" x1="450" y1="190" x2="450" y2="50"/><line class="ln de" style="--e:2" pathLength="1" x1="453.2" y1="190" x2="453.2" y2="320"/><line class="ln de" style="--e:2" pathLength="1" x1="446.8" y1="190" x2="446.8" y2="320"/><line class="ln de" style="--e:3" pathLength="1" x1="170" y1="420" x2="450" y2="320"/><line class="ln de" style="--e:4" pathLength="1" x1="360" y1="440" x2="450" y2="320"/><line class="ln de" style="--e:5" pathLength="1" x1="540" y1="440" x2="450" y2="320"/><line class="ln de" style="--e:6" pathLength="1" x1="730" y1="420" x2="450" y2="320"/><g class="dn" style="--n:0"><rect class="ent" x="385" y="26" width="130" height="48" rx="4"/><text class="entt" x="450" y="50" font-size="16" text-anchor="middle" dominant-baseline="central">EMPLOYEE</text></g><g class="dn" style="--n:1"><ellipse class="att" cx="250" cy="50" rx="42" ry="21"/><text class="" x="250" y="50" font-size="15" text-anchor="middle" dominant-baseline="central">Ssn</text><line class="ul" x1="237.55" y1="61" x2="262.45" y2="61"/></g><g class="dn" style="--n:2"><polygon class="rel" points="450,152 559.75,190 450,228 340.25,190"/><polygon class="rel" points="450,159 548.55,190 450,221 351.45,190"/><text class="relt" x="450" y="190" font-size="14" text-anchor="middle" dominant-baseline="central">DEPENDENTS_OF</text></g><g class="dn" style="--n:3"><rect class="ent" x="381.25" y="296" width="137.5" height="48" rx="4"/><rect class="ent" x="386.25" y="301" width="127.5" height="38" rx="2"/><text class="entt" x="450" y="320" font-size="16" text-anchor="middle" dominant-baseline="central">DEPENDENT</text></g><g class="dn" style="--n:4"><ellipse class="att" cx="170" cy="420" rx="42" ry="21"/><text class="" x="170" y="420" font-size="15" text-anchor="middle" dominant-baseline="central">Name</text><line class="ul dash" x1="153.4" y1="431" x2="186.6" y2="431"/></g><g class="dn" style="--n:5"><ellipse class="att" cx="360" cy="440" rx="42" ry="21"/><text class="" x="360" y="440" font-size="15" text-anchor="middle" dominant-baseline="central">Sex</text></g><g class="dn" style="--n:6"><ellipse class="att" cx="540" cy="440" rx="60" ry="21"/><text class="" x="540" y="440" font-size="15" text-anchor="middle" dominant-baseline="central">Birth_date</text></g><g class="dn" style="--n:7"><ellipse class="att" cx="730" cy="420" rx="68.6" ry="21"/><text class="" x="730" y="420" font-size="15" text-anchor="middle" dominant-baseline="central">Relationship</text></g><g class="dn" style="--n:8"><text class="card" x="464" y="130" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="436" y="248.5" font-size="17" text-anchor="middle" dominant-baseline="central">N</text></g></svg><figcaption>Part of Figure 1: DEPENDENT and its identifying relationship DEPENDENTS_OF</figcaption></figure><ol class="points"><li class="rv" style="--d:3"><span class="pn">1</span><div><b>Double rectangle</b><span>DEPENDENT is a weak entity type.</span></div></li><li class="rv" style="--d:4"><span class="pn">2</span><div><b>Double diamond</b><span>DEPENDENTS_OF is its identifying relationship.</span></div></li><li class="rv" style="--d:5"><span class="pn">3</span><div><b>Double line</b><span>Total participation: every dependent has an owner.</span></div></li><li class="rv" style="--d:6"><span class="pn">4</span><div><b>Dashed underline</b><span>Name is the partial key.</span></div></li></ol></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Read the weak entity notation.</p></div><div class="sn-row sn-say"><b>Say</b><p>Four visual cues, one meaning each. Students should list them in the exam.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>23 / 25</span></footer></section>
+<section class="slide light t-notation" data-title="Summary of ER diagram notation"><header class="shead"><div class="rv mono kicker" style="--d:0">07 · Weak entity types and notation</div><h2 class="rv" style="--d:1">Summary of ER diagram notation</h2></header><div class="sbody"><div class="ernot2"><div class="tbl wide rv ernot" style="--d:2"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr style="--r:0"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Entity"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><rect class="ent" x="55" y="6" width="130" height="48" rx="4"/><text class="entt" x="120" y="30" font-size="16" text-anchor="middle" dominant-baseline="central">E</text></g><g class="dn" style="--n:1"></g></svg></td><td>Entity</td></tr><tr style="--r:1"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Weak entity"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><rect class="ent" x="55" y="6" width="130" height="48" rx="4"/><rect class="ent" x="60" y="11" width="120" height="38" rx="2"/><text class="entt" x="120" y="30" font-size="16" text-anchor="middle" dominant-baseline="central">E</text></g><g class="dn" style="--n:1"></g></svg></td><td>Weak entity</td></tr><tr style="--r:2"><td><svg class="diagram er" viewBox="0 0 240 80" role="img" aria-label="Relationship"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><polygon class="rel" points="120,-8 190,30 120,68 50,30"/><text class="relt" x="120" y="30" font-size="14" text-anchor="middle" dominant-baseline="central">R</text></g><g class="dn" style="--n:1"></g></svg></td><td>Relationship</td></tr><tr style="--r:3"><td><svg class="diagram er" viewBox="0 0 240 80" role="img" aria-label="Identifying relationship"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><g class="dn" style="--n:0"><polygon class="rel" points="120,-8 190,30 120,68 50,30"/><polygon class="rel" points="120,-1 178.8,30 120,61 61.2,30"/><text class="relt" x="120" y="30" font-size="14" text-anchor="middle" dominant-baseline="central">R</text></g><g class="dn" style="--n:1"></g></svg></td><td>Identifying relationship</td></tr><tr style="--r:4"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Attribute"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="40" y1="30" x2="150" y2="30"/><g class="dn" style="--n:0"><ellipse class="att" cx="-200" cy="30" rx="42" ry="21"/><text class="" x="-200" y="30" font-size="15" text-anchor="middle" dominant-baseline="central"></text></g><g class="dn" style="--n:1"><ellipse class="att" cx="150" cy="30" rx="42" ry="21"/><text class="" x="150" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">A</text></g><g class="dn" style="--n:2"></g></svg></td><td>Attribute</td></tr><tr style="--r:5"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Key attribute"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="40" y1="30" x2="150" y2="30"/><g class="dn" style="--n:0"><ellipse class="att" cx="-200" cy="30" rx="42" ry="21"/><text class="" x="-200" y="30" font-size="15" text-anchor="middle" dominant-baseline="central"></text></g><g class="dn" style="--n:1"><ellipse class="att" cx="150" cy="30" rx="42" ry="21"/><text class="" x="150" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">A</text><line class="ul" x1="145.85" y1="41" x2="154.15" y2="41"/></g><g class="dn" style="--n:2"></g></svg></td><td>Key attribute</td></tr></tbody></table></div><div class="tbl wide rv ernot" style="--d:3"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr style="--r:0"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Multivalued attribute"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="40" y1="30" x2="150" y2="30"/><g class="dn" style="--n:0"><ellipse class="att" cx="-200" cy="30" rx="42" ry="21"/><text class="" x="-200" y="30" font-size="15" text-anchor="middle" dominant-baseline="central"></text></g><g class="dn" style="--n:1"><ellipse class="att" cx="150" cy="30" rx="42" ry="21"/><ellipse class="att" cx="150" cy="30" rx="38" ry="17"/><text class="" x="150" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">A</text></g><g class="dn" style="--n:2"></g></svg></td><td>Multivalued attribute</td></tr><tr style="--r:1"><td><svg class="diagram er" viewBox="0 0 240 95" role="img" aria-label="Composite attribute"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="50" y1="20" x2="120" y2="70"/><line class="ln de" style="--e:1" pathLength="1" x1="190" y1="20" x2="120" y2="70"/><g class="dn" style="--n:0"><ellipse class="att" cx="120" cy="70" rx="42" ry="21"/><text class="" x="120" y="70" font-size="15" text-anchor="middle" dominant-baseline="central">A</text></g><g class="dn" style="--n:1"><ellipse class="att" cx="50" cy="20" rx="42" ry="21"/><text class="" x="50" y="20" font-size="15" text-anchor="middle" dominant-baseline="central">A1</text></g><g class="dn" style="--n:2"><ellipse class="att" cx="190" cy="20" rx="42" ry="21"/><text class="" x="190" y="20" font-size="15" text-anchor="middle" dominant-baseline="central">A2</text></g><g class="dn" style="--n:3"></g></svg></td><td>Composite attribute</td></tr><tr style="--r:2"><td><svg class="diagram er" viewBox="0 0 240 60" role="img" aria-label="Derived attribute"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="40" y1="30" x2="150" y2="30"/><g class="dn" style="--n:0"><ellipse class="att" cx="-200" cy="30" rx="42" ry="21"/><text class="" x="-200" y="30" font-size="15" text-anchor="middle" dominant-baseline="central"></text></g><g class="dn" style="--n:1"><ellipse class="att der" cx="150" cy="30" rx="42" ry="21"/><text class="" x="150" y="30" font-size="15" text-anchor="middle" dominant-baseline="central">A</text></g><g class="dn" style="--n:2"></g></svg></td><td>Derived attribute</td></tr><tr style="--r:3"><td><svg class="diagram er" viewBox="0 0 460 80" role="img" aria-label="Total participation of E2 in R"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="230" y1="40" x2="70" y2="40"/><line class="ln de" style="--e:1" pathLength="1" x1="230" y1="36.8" x2="390" y2="36.8"/><line class="ln de" style="--e:1" pathLength="1" x1="230" y1="43.2" x2="390" y2="43.2"/><g class="dn" style="--n:0"><rect class="ent" x="5" y="16" width="130" height="48" rx="4"/><text class="entt" x="70" y="40" font-size="16" text-anchor="middle" dominant-baseline="central">E1</text></g><g class="dn" style="--n:1"><polygon class="rel" points="230,2 300,40 230,78 160,40"/><text class="relt" x="230" y="40" font-size="14" text-anchor="middle" dominant-baseline="central">R</text></g><g class="dn" style="--n:2"><rect class="ent" x="325" y="16" width="130" height="48" rx="4"/><text class="entt" x="390" y="40" font-size="16" text-anchor="middle" dominant-baseline="central">E2</text></g><g class="dn" style="--n:3"></g></svg></td><td>Total participation of E2 in R</td></tr><tr style="--r:4"><td><svg class="diagram er" viewBox="0 0 460 80" role="img" aria-label="Cardinality ratio 1:N for E1:E2 in R"><style>
+.er text{font-family:'IBM Plex Sans',sans-serif;fill:#0F172A}
+.er .ent{fill:#E6F4F2;stroke:#0D9488;stroke-width:2.2}
+.er .entt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#0F766E}
+.er .rel{fill:#FEF3C7;stroke:#D97706;stroke-width:2.2}
+.er .relt{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#92400E}
+.er .att{fill:#fff;stroke:#64748B;stroke-width:1.6}
+.er .att.der{stroke-dasharray:5 4}
+.er .ln{stroke:#475569;stroke-width:1.8;fill:none}
+.er .ul{stroke:#0F172A;stroke-width:1.4}
+.er .ul.dash{stroke-dasharray:4 3}
+.er .card{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#B45309}
+.er .role{font-style:italic;fill:#475569}
+.er .set{fill:#F1F5F9;stroke:#CBD5E1;stroke-width:1.6}
+.er .rset{fill:#FFFBEB;stroke:#FCD34D;stroke-width:1.6}
+.er .seth{font-family:'JetBrains Mono',monospace;font-weight:700;fill:#334155}
+.er .dot{fill:#0F766E}
+.er .rsq{fill:#B45309}
+.er .il{stroke:#64748B;stroke-width:1.5}
+.er .il.r2{stroke:#B45309;stroke-dasharray:6 4}
+.er .it{font-family:'JetBrains Mono',monospace;font-size:15px;fill:#0F172A}
+</style><line class="ln de" style="--e:0" pathLength="1" x1="230" y1="40" x2="70" y2="40"/><line class="ln de" style="--e:1" pathLength="1" x1="230" y1="40" x2="390" y2="40"/><g class="dn" style="--n:0"><rect class="ent" x="5" y="16" width="130" height="48" rx="4"/><text class="entt" x="70" y="40" font-size="16" text-anchor="middle" dominant-baseline="central">E1</text></g><g class="dn" style="--n:1"><polygon class="rel" points="230,2 300,40 230,78 160,40"/><text class="relt" x="230" y="40" font-size="14" text-anchor="middle" dominant-baseline="central">R</text></g><g class="dn" style="--n:2"><rect class="ent" x="325" y="16" width="130" height="48" rx="4"/><text class="entt" x="390" y="40" font-size="16" text-anchor="middle" dominant-baseline="central">E2</text></g><g class="dn" style="--n:3"><text class="card" x="158" y="26" font-size="17" text-anchor="middle" dominant-baseline="central">1</text><text class="card" x="302" y="54" font-size="17" text-anchor="middle" dominant-baseline="central">N</text></g></svg></td><td>Cardinality ratio 1:N for E1:E2 in R</td></tr></tbody></table></div></div></div><aside class="snote" hidden><div class="sn-time">⏱ 2 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Every symbol.</p></div><div class="sn-row sn-say"><b>Say</b><p>Point at each symbol and ask the class for its name, then return to Figure 1.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>24 / 25</span></footer></section>
+<section class="slide dark summary-slide" data-title="Key takeaways">
+    <div class="sumwrap"><div class="rv mono cmt" style="--d:0">-- end of lecture 5</div><h2 class="rv" style="--d:1">Key takeaways</h2>
+    <ol class="takeaways"><li class="rv" style="--d:2"><span class="mono">01</span><p>Database design: requirements → conceptual design (ER) → logical design (mapping) → physical design.</p></li><li class="rv" style="--d:3"><span class="mono">02</span><p>An entity is a real-world thing; its attributes can be simple or composite, single- or multi-valued, stored or derived, and may be NULL.</p></li><li class="rv" style="--d:4"><span class="mono">03</span><p>An entity type is the schema; the entity set (extension) is the entities stored now; a key attribute (underlined) is unique.</p></li><li class="rv" style="--d:5"><span class="mono">04</span><p>A relationship type links entity types; its degree is the number of entity types; roles matter in recursive relationships.</p></li><li class="rv" style="--d:6"><span class="mono">05</span><p>Binary relationships have a cardinality ratio (1:1, 1:N, M:N) and participation (total = double line, partial = single line).</p></li><li class="rv" style="--d:7"><span class="mono">06</span><p>A weak entity type has no key of its own: owner + partial key identify it, through an identifying relationship.</p></li></ol>
+    <div class="endlinks rv" style="--d:8"><a class="notes-link" href="Lec 5 - Data Modeling Using the ER Model - Study Notes.html">Open the study notes →</a></div></div><aside class="snote" hidden><div class="sn-time">⏱ 3 min</div><div class="sn-row sn-goal"><b>Goal</b><p>Consolidate.</p></div><div class="sn-row sn-say"><b>Say</b><p>Run through the takeaways, then put Figure 1 back on screen and ask students to name every symbol.</p></div></aside><footer class="sfoot"><span>62153 · Intro to Database Systems · Lecture 5</span><span>25 / 25</span></footer></section>
+</main></div>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<nav class="deck-controls" aria-label="Slide navigation"><button id="prev" aria-label="Previous slide">‹</button><span id="count" class="mono"></span><button id="next" aria-label="Next slide">›</button><button id="ovBtn" aria-label="Slide overview (O)" title="Overview (O)">▦</button><button id="notesBtn" class="txtbtn" aria-label="Speaker notes (N)" title="Speaker notes (N)">Notes</button><button id="presBtn" class="txtbtn" aria-label="Presenter view (P)" title="Presenter view (P)">Presenter</button></nav>
+<aside class="notes-panel" id="notesPanel" aria-label="Speaker notes"><div class="np-h mono"><span>SPEAKER NOTES</span><span id="npCount"></span><button id="npClose" aria-label="Close notes">×</button></div><div class="np-b" id="npBody"></div></aside>
+<div class="overview" id="overview" role="dialog" aria-label="All slides"></div>
+<div class="edit-hotzone"></div><button class="edit-toggle" id="editToggle" title="Edit mode (E)">✎ Edit</button>
+<script>/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Arrows / Space / PageUp-Down / Home-End, swipe, wheel. O = overview, E = edit.
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.count = document.getElementById('count');
+    this.prog = document.getElementById('prog');
+    this.ov = document.getElementById('overview');
+    this.current = -1;
+    this.setupStageScale();
+    this.setupNav();
+    this.buildOverview();
+    const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+    this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+  }
+  setupStageScale() {
+    const scale = () => {
+      const np = document.getElementById('notesPanel');
+      const H = window.innerHeight - (document.body.classList.contains('notes-open') && np ? np.offsetHeight : 0);
+      const f = Math.min(window.innerWidth / 1920, H / 1080);
+      const x = (window.innerWidth - 1920 * f) / 2, y = (H - 1080 * f) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    };
+    scale();
+    this.rescale = scale;
+    window.addEventListener('resize', scale);
+  }
+  setupNav() {
+    document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('editing') && e.target.isContentEditable) return;
+      const k = e.key;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); this.show(this.current + 1); }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); this.show(this.current - 1); }
+      else if (k === 'Home') this.show(0);
+      else if (k === 'End') this.show(this.slides.length - 1);
+      else if (k === 'o' || k === 'O' || (k === 'Escape' && this.ov.classList.contains('open'))) this.toggleOverview();
+      else if (k === 'n' || k === 'N') this.toggleNotes();
+      else if (k === 'p' || k === 'P') this.openPresenter();
+      else if (k === 'r' || k === 'R') this.reveal();
+    });
+    document.getElementById('next').onclick = () => this.show(this.current + 1);
+    document.getElementById('prev').onclick = () => this.show(this.current - 1);
+    document.getElementById('ovBtn').onclick = () => this.toggleOverview();
+    const nb = document.getElementById('notesBtn'); if (nb) nb.onclick = () => this.toggleNotes();
+    const pb = document.getElementById('presBtn'); if (pb) pb.onclick = () => this.openPresenter();
+    const nc = document.getElementById('npClose'); if (nc) nc.onclick = () => this.toggleNotes(false);
+    document.addEventListener('click', (e) => { const b = e.target.closest('.reveal-btn'); if (b) this.reveal(b.closest('.check')); });
+    let tx = null, ty = null;
+    document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (tx === null) return;
+      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) this.show(this.current + (dx < 0 ? 1 : -1));
+      tx = null;
+    });
+    let lock = false;
+    document.addEventListener('wheel', (e) => {
+      if (this.ov.classList.contains('open') || lock || Math.abs(e.deltaY) < 30) return;
+      lock = true; setTimeout(() => (lock = false), 700);
+      this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: true });
+    // Click anywhere on the stage (not on a link) to advance
+    this.stage.addEventListener('click', (e) => {
+      if (document.body.classList.contains('editing') || e.target.closest('a, button, .copt')) return;
+      this.show(this.current + 1);
+    });
+  }
+  buildOverview() {
+    this.slides.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span>`;
+      b.appendChild(document.createTextNode(s.dataset.title || 'Slide'));
+      b.onclick = () => { this.toggleOverview(false); this.show(i); };
+      this.ov.appendChild(b);
+    });
+  }
+  toggleOverview(force) {
+    const open = force ?? !this.ov.classList.contains('open');
+    this.ov.classList.toggle('open', open);
+    [...this.ov.children].forEach((b, i) => b.classList.toggle('cur', i === this.current));
+  }
+  show(i) {
+    i = Math.max(0, Math.min(i, this.slides.length - 1));
+    if (i === this.current) return;
+    this.current = i;
+    this.slides.forEach((s, k) => {
+      const on = k === i;
+      s.classList.toggle('active', on);
+      if (on) { s.classList.remove('visible'); void s.offsetWidth; s.classList.add('visible'); }
+      else s.classList.remove('visible');
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+    this.count.textContent = `${i + 1} / ${this.slides.length}`;
+    this.prog.style.width = `${((i + 1) / this.slides.length) * 100}%`;
+    history.replaceState(null, '', `#${i + 1}`);
+    this.slides[i].querySelectorAll('.count[data-to]').forEach((el) => this.countUp(el));
+    this.updateNotes();
+  }
+  noteText(i) { const a = this.slides[i] && this.slides[i].querySelector('.snote'); return a ? a.innerHTML : ''; }
+  toggleNotes(force) {
+    if (!document.getElementById('notesPanel')) return;
+    const open = force ?? !document.body.classList.contains('notes-open');
+    document.body.classList.toggle('notes-open', open);
+    this.rescale(); this.updateNotes();
+  }
+  updateNotes() {
+    const b = document.getElementById('npBody');
+    if (b) { b.innerHTML = this.noteText(this.current) || '<p>No notes for this slide.</p>'; document.getElementById('npCount').textContent = `${this.current + 1} / ${this.slides.length}`; }
+    const w = this.presenter;
+    if (w && !w.closed) {
+      const d = w.document, nx = this.slides[this.current + 1];
+      d.getElementById('pCur').textContent = `${this.current + 1} / ${this.slides.length} · ${this.slides[this.current].dataset.title || ''}`;
+      d.getElementById('pNotes').innerHTML = this.noteText(this.current) || '<p>No notes for this slide.</p>';
+      d.getElementById('pNext').textContent = nx ? `Next: ${nx.dataset.title || ''}` : 'Last slide';
+    }
+  }
+  openPresenter() {
+    if (!document.querySelector('.snote')) return;
+    const w = window.open('', 'presenter-' + document.title, 'width=900,height=640');
+    if (!w) { this.toggleNotes(true); return; }
+    this.presenter = w;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Presenter · ${document.title}</title><style>
+      body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;background:#0B1220;color:#E2E8F0;display:flex;flex-direction:column;height:100vh}
+      header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #2A3650;font-family:'JetBrains Mono',monospace;font-size:14px;color:#5EEAD4}
+      #pTimer{font-size:22px;color:#FCD34D} main{flex:1;overflow:auto;padding:24px 28px} #pNotes{font-size:22px;line-height:1.5}.sn-time{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.8em;color:#FCD34D;border:1px solid #6B4E16;border-radius:99px;padding:1px 10px;margin-bottom:10px}.sn-row{display:grid;grid-template-columns:11em 1fr;gap:14px;padding:7px 0;border-top:1px solid #1E293B}.sn-row:first-of-type{border-top:0}.sn-row b{font-family:'JetBrains Mono',monospace;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:#5EEAD4;padding-top:.3em}.sn-row p{margin:0}.sn-say p{color:#fff;font-weight:500}.sn-watch b{color:#FCA5A5}.sn-ask b{color:#FCD34D}.sn-next b{color:#94A3B8}.sn-next p{color:#94A3B8} #pNotes p{margin:0 0 .4em}
+      footer{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid #2A3650;color:#94A3B8}
+      button{background:#0D9488;color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 15px system-ui;cursor:pointer;margin-left:8px}</style></head>
+      <body><header><span id="pCur"></span><span id="pTimer">00:00</span></header><main><div id="pNotes"></div></main>
+      <footer><span id="pNext"></span><span><button id="pPrev">‹ Prev</button><button id="pNextBtn">Next ›</button></span></footer></body></html>`);
+    w.document.close();
+    const t0 = Date.now();
+    const tick = () => { if (w.closed) return; const s = Math.floor((Date.now() - t0) / 1000); w.document.getElementById('pTimer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); setTimeout(tick, 1000); };
+    tick();
+    w.document.getElementById('pPrev').onclick = () => this.show(this.current - 1);
+    w.document.getElementById('pNextBtn').onclick = () => this.show(this.current + 1);
+    w.document.addEventListener('keydown', (e) => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); } if (['ArrowLeft', 'PageUp'].includes(e.key)) this.show(this.current - 1); });
+    this.updateNotes();
+  }
+  reveal(box) {
+    box = box || this.slides[this.current].querySelector('.check');
+    if (!box) return;
+    box.classList.add('revealed');
+    box.querySelectorAll('.copt').forEach((o) => o.classList.toggle('right', o.dataset.i === box.dataset.answer));
+    const why = box.querySelector('.cwhy'); if (why) why.hidden = false;
+    const btn = box.querySelector('.reveal-btn'); if (btn) btn.hidden = true;
+  }
+  countUp(el) {
+    const to = parseInt(el.dataset.to, 10); if (!Number.isFinite(to)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+    const t0 = performance.now() + 400, dur = 900;
+    const tick = (t) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = '0'; requestAnimationFrame(tick);
+  }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITING: hover top-left corner or press E.
+   Edits auto-save in this browser; Ctrl+S downloads an edited copy.
+   =========================================== */
+const editor = {
+  isActive: false,
+  key: 'deck-edits:' + document.title,
+  targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide h4, .slide p, .slide li, .slide td, .slide .chip, .slide .opt, .slide .ta, .slide .tb'); },
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    editToggle.classList.toggle('active', this.isActive);
+    editToggle.textContent = this.isActive ? '✓ Done' : '✎ Edit';
+    this.targets().forEach((el) => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+    if (!this.isActive) this.save();
+  },
+  save() {
+    try { localStorage.setItem(this.key, JSON.stringify([...this.targets()].map((el) => el.innerHTML))); } catch (e) {}
+  },
+  restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+      const els = [...this.targets()];
+      if (saved && saved.length === els.length) els.forEach((el, i) => (el.innerHTML = saved[i]));
+    } catch (e) {}
+  },
+  download() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+    clone.querySelector('body').classList.remove('editing');
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = (document.title || 'slides') + '.html'; a.click();
+  },
+};
+editor.restore();
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+const showToggle = () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); };
+const hideLater = () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); };
+hotzone.addEventListener('mouseenter', showToggle);
+hotzone.addEventListener('mouseleave', hideLater);
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', hideLater);
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); editor.download(); }
+});
+document.addEventListener('input', () => editor.isActive && editor.save());
+</script>
+
+</body></html>
